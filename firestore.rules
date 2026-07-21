@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Categories: anyone can read; anyone can write (needed for the client-side seed check)
+    match /categories/{category} {
+      allow read: if true;
+      allow write: if true; 
+    }
+    
+    // Products: anyone can read; anyone can write (needed for the client-side seed check)
+    match /products/{product} {
+      allow read: if true;
+      allow write: if true;
+    }
+    
+    // Users: read is allowed publicly (needed to look up user email by mobile number on login);
+    // write is allowed for registration and profile updates
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+    
+    // General fallback for development (wishlist, orders, reviews, etc.)
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
