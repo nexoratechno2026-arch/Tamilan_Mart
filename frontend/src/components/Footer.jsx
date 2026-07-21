@@ -135,8 +135,12 @@ export default function Footer() {
                 <span className="text-gray-400 text-sm">tamilanmart2026@gmail.com</span>
               </li>
               <li className="flex items-start gap-3">
-                <FiMapPin className="text-secondary mt-0.5 shrink-0" size={16} />
-                <span className="text-gray-400 text-sm">Tamil Nadu, India</span>
+                <FiMapPin className="text-secondary mt-1 shrink-0" size={16} />
+                <span className="text-gray-400 text-sm leading-relaxed">
+                  241, East Permanur,<br />
+                  Anna Park Backside,<br />
+                  Salem-7, Tamil Nadu, India
+                </span>
               </li>
             </ul>
           </div>
