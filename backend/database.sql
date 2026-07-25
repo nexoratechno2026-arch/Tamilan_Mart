@@ -166,7 +166,7 @@ CREATE TABLE IF NOT EXISTS reviews (
 INSERT INTO categories (name, slug, description, image_url) VALUES
 ('Homemade Pickles',   'homemade-pickles',   'Traditional South Indian pickles made with natural ingredients.', 'https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=400'),
 ('Cold Pressed Oils',  'cold-pressed-oils',  'Pure cold pressed oils retaining natural nutrients.', 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400'),
-('Natural Honey',      'natural-honey',      'Raw, unprocessed honey sourced from local bee farms.', 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400'),
+('Natural Honey',      'natural-honey',      'Raw, unprocessed honey sourced from local bee farms.', 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?w=400'),
 ('Organic Turmeric',   'organic-turmeric',   'Pure organic turmeric with high curcumin content.', 'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400'),
 ('Palm Jaggery',       'palm-jaggery',       'Naturally sweet palm jaggery, unrefined and chemical-free.', 'https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=400'),
 ('Herbal Powders',     'herbal-powders',     'Authentic herbal powders for health and wellness.', 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400'),
@@ -190,7 +190,7 @@ VALUES
  'Boosts immunity, rich in antioxidants, natural energy source, soothes throat, aids digestion, anti-bacterial properties.',
  'Consume 1–2 teaspoons daily on an empty stomach or mix with warm water. Do not heat honey. Not suitable for children below 1 year.',
  '500g', 420.00, 10, 80,
- 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=600',
+ 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?w=600',
  'Delivered within 5–7 business days. Ships PAN India.', 'No returns for opened products. Damaged goods replaced within 48 hours of delivery.',
  1, 1, 0, 1),
 
@@ -344,7 +344,7 @@ VALUES
  'Rich in antioxidants, natural antibacterial, boosts immunity, soothing for cough and cold, natural energy drink.',
  'Consume 1 tsp daily. Mix in warm water with lemon for detox. Use in cooking and desserts.',
  '1kg', 750.00, 5, 60,
- 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=600',
+ 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?w=600',
  'Delivered within 5–7 business days.', 'No returns for food products.',
  0, 0, 0, 1),
 
@@ -363,7 +363,7 @@ VALUES
 -- SEED DATA: product_images (additional images for first 5)
 -- ============================================================
 INSERT INTO product_images (product_id, image_url, sort_order) VALUES
-(1, 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=600', 0),
+(1, 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?w=600', 0),
 (1, 'https://images.unsplash.com/photo-1471943311424-646960669fbc?w=600', 1),
 (1, 'https://images.unsplash.com/photo-1528825871115-3581a5387919?w=600', 2),
 (2, 'https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=600', 0),

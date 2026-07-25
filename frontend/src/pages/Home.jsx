@@ -16,7 +16,7 @@ import { GiSolidLeaf, GiHoneycomb, GiPlantSeed } from 'react-icons/gi';
 import ProductCard from '../components/ProductCard';
 import SkeletonCard from '../components/SkeletonCard';
 import StarRating from '../components/StarRating';
-import { getFeatured, getBestsellers, getNewArrivals, getTrending, getCategories } from '../services/api';
+import { getFeatured, getBestsellers, getNewArrivals, getTrending, getCategories, formatImageUrl } from '../services/api';
 
 const fadeUp = { initial: { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6 } };
 
@@ -36,23 +36,23 @@ const WHY_CHOOSE = [
   { icon: <FiHeart size={32} />, title: 'Made with Love', desc: 'Each product carries the warmth and care of Tamil Nadu\'s rich culinary heritage.' },
 ];
 
-const CAROUSEL_SLIDES = [
+const STATIC_FALLBACK_SLIDES = [
   {
     title: "Pure Raw Forest Honey",
     highlight: "Freshly Harvested",
     description: "100% unheated, unfiltered wild honey collected from pristine forest beehives in the hills of Tamil Nadu.",
-    image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=800",
+    image: "https://images.unsplash.com/photo-1587049352851-8d4e89133924?w=800",
     link: "/category/natural-honey",
-    tag: "Super Saver Offer - 10% OFF",
+    tag: "100% Pure • 10% OFF",
     cta: "Shop Honey"
   },
   {
     title: "Traditional Homemade Pickles",
     highlight: "Grandma's Secret Recipe",
-    description: "Sun-matured raw mango, lime, and ginger pickles prepared with wood-pressed pure gingelly oil.",
-    image: "https://images.unsplash.com/photo-1589135304605-71717bc67f8e?w=800",
+    description: "Sun-matured raw mango and garlic pickles prepared with wood-pressed pure gingelly oil and aromatic spices.",
+    image: "https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=800",
     link: "/category/homemade-pickles",
-    tag: "Wood-pressed oil. 100% Preservative-Free",
+    tag: "Wood-Pressed Oil • 100% Preservative-Free",
     cta: "Explore Pickles"
   },
   {
@@ -61,8 +61,17 @@ const CAROUSEL_SLIDES = [
     description: "Cold-pressed wood-churned (chekku) groundnut, coconut, and sesame oils retaining raw nutritional goodness.",
     image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=800",
     link: "/category/cold-pressed-oils",
-    tag: "Heart Healthy - Fresh Sun-Dried Seeds",
+    tag: "Heart Healthy • Fresh Sun-Dried Seeds",
     cta: "Browse Oils"
+  },
+  {
+    title: "Organic Salem Turmeric",
+    highlight: "High Curcumin Content",
+    description: "Sun-dried and stone-ground organic turmeric powder with maximum natural healing and antiseptic properties.",
+    image: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=800",
+    link: "/category/organic-turmeric",
+    tag: "100% Organic • Farm Direct",
+    cta: "Shop Turmeric"
   }
 ];
 
@@ -77,6 +86,7 @@ export default function Home() {
 
   // Carousel State
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [failedImages, setFailedImages] = useState({});
   // Countdown State
   const [timeLeft, setTimeLeft] = useState({ hours: 8, minutes: 42, seconds: 15 });
 
@@ -104,13 +114,32 @@ export default function Home() {
     loadAll();
   }, []);
 
+  // Dynamically map actual products from database to hero banner slides
+  const catalogProducts = featured.length > 0 ? featured : bestsellers;
+  const dynamicSlides = catalogProducts.slice(0, 5).map((p) => {
+    const sellingPrice = p.selling_price || (p.price - (p.price * (p.discount_percent || 0) / 100)).toFixed(2);
+    return {
+      id: p.id,
+      title: p.name,
+      highlight: p.category_name || (p.weight ? `${p.weight}` : 'Native Special'),
+      description: p.short_description || p.description || 'Authentic traditional South Indian product made with natural ingredients.',
+      image: formatImageUrl(p.image_url),
+      link: `/product/${p.id}`,
+      tag: p.discount_percent > 0 ? `Special Deal • ${p.discount_percent}% OFF` : '100% Authentic Product',
+      cta: `Buy Now — ₹${sellingPrice}`
+    };
+  });
+
+  const activeSlides = dynamicSlides.length > 0 ? dynamicSlides : STATIC_FALLBACK_SLIDES;
+
   // Slide rotation timer
   useEffect(() => {
+    if (activeSlides.length === 0) return;
     const timer = setInterval(() => {
-      setCurrentSlide(prev => (prev + 1) % CAROUSEL_SLIDES.length);
+      setCurrentSlide(prev => (prev + 1) % activeSlides.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [activeSlides.length]);
 
   // Countdown timer
   useEffect(() => {
@@ -138,8 +167,8 @@ export default function Home() {
     return () => clearInterval(timer);
   }, []);
 
-  const nextSlide = () => setCurrentSlide((currentSlide + 1) % CAROUSEL_SLIDES.length);
-  const prevSlide = () => setCurrentSlide((currentSlide - 1 + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length);
+  const nextSlide = () => setCurrentSlide((currentSlide + 1) % activeSlides.length);
+  const prevSlide = () => setCurrentSlide((currentSlide - 1 + activeSlides.length) % activeSlides.length);
 
   return (
     <div className="bg-[#F8FFF4] min-h-screen">
@@ -164,10 +193,10 @@ export default function Home() {
         {/* Carousel Content */}
         <div className="w-full h-full relative">
           <AnimatePresence mode="wait">
-            {CAROUSEL_SLIDES.map((slide, idx) => (
+            {activeSlides.map((slide, idx) => (
               idx === currentSlide && (
                 <motion.div 
-                  key={idx}
+                  key={slide.id || idx}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -203,13 +232,14 @@ export default function Home() {
 
                   {/* Floating Carousel Image (Desktop only) */}
                   <div className="hidden lg:block relative w-[400px] h-[400px] shrink-0 mr-10 z-10">
-                    <div className="w-full h-full rounded-full overflow-hidden border-8 border-white/10 shadow-2xl relative">
+                    <div className="w-full h-full rounded-full overflow-hidden border-8 border-white/10 shadow-2xl relative bg-primary-800 flex items-center justify-center">
                       <img 
-                        src={slide.image} 
+                        src={failedImages[idx] ? 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=800' : slide.image} 
                         alt={slide.title} 
+                        onError={() => setFailedImages(prev => ({ ...prev, [idx]: true }))}
                         className="w-full h-full object-cover" 
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-dark/30 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-dark/30 to-transparent pointer-events-none" />
                     </div>
                   </div>
                 </motion.div>
@@ -220,7 +250,7 @@ export default function Home() {
 
         {/* Carousel Indicators */}
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex gap-2">
-          {CAROUSEL_SLIDES.map((_, i) => (
+          {activeSlides.map((_, i) => (
             <button
               key={i}
               onClick={() => setCurrentSlide(i)}
@@ -247,8 +277,16 @@ export default function Home() {
                 to={`/category/${cat.slug}`}
                 className="flex flex-col items-center gap-1 group cursor-pointer transition-transform duration-200 hover:-translate-y-1"
               >
-                <div className="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border-2 border-gray-100 group-hover:border-primary group-hover:shadow-md transition-all">
-                  <img src={cat.image_url} alt={cat.name} className="w-full h-full object-cover" />
+                <div className="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border-2 border-gray-100 group-hover:border-primary group-hover:shadow-md transition-all bg-primary-50 flex items-center justify-center">
+                  <img 
+                    src={formatImageUrl(cat.image_url)} 
+                    alt={cat.name} 
+                    onError={(e) => { 
+                      e.target.onerror = null;
+                      e.target.src = 'https://placehold.co/100x100/e6f4ea/2D6A4F?text=' + encodeURIComponent(cat.name.slice(0, 8)); 
+                    }}
+                    className="w-full h-full object-cover" 
+                  />
                 </div>
                 <span className="text-[11px] md:text-xs font-bold text-gray-700 group-hover:text-primary transition-colors text-center max-w-[80px]">
                   {cat.name.replace('Homemade ', '').replace('Organic ', '').replace('Cold Pressed ', '').replace('Handmade ', '')}

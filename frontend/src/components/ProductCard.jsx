@@ -7,7 +7,6 @@ import { formatImageUrl } from '../services/api';
 
 export default function ProductCard({ product, index = 0 }) {
   const { isInWishlist, toggleWishlist } = useWishlist();
-  const [imgError, setImgError] = useState(false);
   const navigate = useNavigate();
 
   const sellingPrice = product.selling_price || (product.price - (product.price * product.discount_percent / 100)).toFixed(2);
@@ -23,9 +22,12 @@ export default function ProductCard({ product, index = 0 }) {
       {/* Image */}
       <div className="relative img-zoom aspect-square overflow-hidden bg-primary-50">
         <img
-          src={imgError ? 'https://placehold.co/400x400/f0faf4/2D6A4F?text=Natural+Product' : formatImageUrl(product.image_url)}
+          src={formatImageUrl(product.image_url)}
           alt={product.name}
-          onError={() => setImgError(true)}
+          onError={(e) => {
+            e.target.onerror = null;
+            e.target.src = 'https://placehold.co/400x400/f0faf4/2D6A4F?text=' + encodeURIComponent(product.name.slice(0, 12));
+          }}
           loading="lazy"
           className="w-full h-full object-cover"
         />

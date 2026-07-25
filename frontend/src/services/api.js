@@ -35,9 +35,9 @@ import {
 // ==========================================
 
 const SEED_CATEGORIES = [
-  { id: 1, name: 'Homemade Pickles', slug: 'homemade-pickles', description: 'Traditional South Indian pickles made with natural ingredients.', image_url: 'https://images.unsplash.com/photo-1589135304605-71717bc67f8e?w=400', product_count: 3 },
+  { id: 1, name: 'Homemade Pickles', slug: 'homemade-pickles', description: 'Traditional South Indian pickles made with natural ingredients.', image_url: 'https://images.unsplash.com/photo-1626200419199-391ae4be7a41?w=400', product_count: 3 },
   { id: 2, name: 'Cold Pressed Oils', slug: 'cold-pressed-oils', description: 'Pure cold pressed oils retaining natural nutrients.', image_url: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400', product_count: 3 },
-  { id: 3, name: 'Natural Honey', slug: 'natural-honey', description: 'Raw, unprocessed honey sourced from local bee farms.', image_url: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400', product_count: 4 },
+  { id: 3, name: 'Natural Honey', slug: 'natural-honey', description: 'Raw, unprocessed honey sourced from local bee farms.', image_url: 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?w=400', product_count: 4 },
   { id: 4, name: 'Organic Turmeric', slug: 'organic-turmeric', description: 'Pure organic turmeric with high curcumin content.', image_url: 'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400', product_count: 1 },
   { id: 5, name: 'Palm Jaggery', slug: 'palm-jaggery', description: 'Naturally sweet palm jaggery, unrefined and chemical-free.', image_url: 'https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=400', product_count: 1 },
   { id: 6, name: 'Herbal Powders', slug: 'herbal-powders', description: 'Authentic herbal powders for health and wellness.', image_url: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400', product_count: 1 },
@@ -64,7 +64,7 @@ const SEED_PRODUCTS = [
     price: 420.00,
     discount_percent: 10,
     stock: 80,
-    image_url: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=600',
+    image_url: 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?w=600',
     delivery_info: 'Delivered within 5–7 business days. Delivery only in Tamil Nadu.',
     return_policy: 'No returns for opened products. Damaged goods replaced.',
     is_featured: 1,
@@ -89,7 +89,7 @@ const SEED_PRODUCTS = [
     price: 180.00,
     discount_percent: 15,
     stock: 120,
-    image_url: 'https://images.unsplash.com/photo-1589135304605-71717bc67f8e?w=600',
+    image_url: 'https://images.unsplash.com/photo-1626200419199-391ae4be7a41?w=600',
     delivery_info: 'Delivered in airtight jar.',
     return_policy: 'No returns on food items.',
     is_featured: 1,
@@ -416,7 +416,7 @@ const SEED_PRODUCTS = [
     price: 250.00,
     discount_percent: 16, // 250 - 40 = 210
     stock: 90,
-    image_url: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=600',
+    image_url: 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?w=600',
     delivery_info: 'Delivered within 5-7 business days in glass bottles.',
     return_policy: 'No returns for food products.',
     is_featured: 1,
@@ -1420,6 +1420,26 @@ export const updateOrderStatus = async (orderId, status) => {
     await updateDoc(orderRef, { status, updated_at: new Date().toISOString() });
     const updatedSnap = await getDoc(orderRef);
     return { data: { success: true, order: updatedSnap.data() } };
+  } catch (error) {
+    return { data: { success: false, message: error.message } };
+  }
+};
+
+export const deleteOrder = async (orderId) => {
+  if (isMock) {
+    try {
+      const orders = localStorage.getItem('tm_orders') ? JSON.parse(localStorage.getItem('tm_orders')) : [];
+      const filtered = orders.filter(o => String(o.id) !== String(orderId));
+      localStorage.setItem('tm_orders', JSON.stringify(filtered));
+      return { data: { success: true } };
+    } catch (err) {
+      return { data: { success: false, message: err.message } };
+    }
+  }
+
+  try {
+    await deleteDoc(doc(fbDb, 'orders', String(orderId)));
+    return { data: { success: true } };
   } catch (error) {
     return { data: { success: false, message: error.message } };
   }

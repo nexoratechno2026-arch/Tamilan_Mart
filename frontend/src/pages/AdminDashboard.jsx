@@ -30,6 +30,7 @@ import {
   deleteCategory, 
   updateOrderStatus,
   updateOrderTracking,
+  deleteOrder,
   formatImageUrl
 } from '../services/api';
 import toast from 'react-hot-toast';
@@ -198,6 +199,35 @@ export default function AdminDashboard() {
       }
     } catch {
       toast.error('Failed to update status');
+    }
+  };
+  // Order Delete Handler
+  const handleDeleteOrderAdmin = async (orderId) => {
+    if (!window.confirm(`Are you sure you want to delete order #${orderId}?`)) return;
+    try {
+      const { data } = await deleteOrder(orderId);
+      if (data.success) {
+        toast.success(`Order #${orderId} deleted successfully`);
+        setOrders(prev => prev.filter(o => o.id !== orderId));
+      } else {
+        toast.error(data.message || 'Failed to delete order');
+      }
+    } catch (err) {
+      toast.error(err.message || 'Failed to delete order');
+    }
+  };
+
+  // Clear All Orders Handler
+  const handleClearAllOrdersAdmin = async () => {
+    if (!window.confirm('WARNING: Are you sure you want to delete all order records?')) return;
+    try {
+      for (const o of orders) {
+        await deleteOrder(o.id);
+      }
+      setOrders([]);
+      toast.success('All orders deleted successfully');
+    } catch (err) {
+      toast.error('Failed to delete all orders');
     }
   };
 
@@ -872,6 +902,16 @@ export default function AdminDashboard() {
           {/* TAB 4: ORDERS */}
           {activeTab === 'orders' && (
             <div className="space-y-6">
+              {orders.length > 0 && (
+                <div className="flex justify-end">
+                  <button
+                    onClick={handleClearAllOrdersAdmin}
+                    className="text-xs bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 font-bold px-4 py-2 rounded-xl transition-all flex items-center gap-1.5"
+                  >
+                    <FiTrash2 size={13} /> Clear All Orders
+                  </button>
+                </div>
+              )}
               {/* Desktop Table View */}
               <div className="hidden md:block card border border-gray-100 overflow-hidden">
                 <div className="overflow-x-auto">
@@ -885,6 +925,7 @@ export default function AdminDashboard() {
                         <th className="px-6 py-4">Items Ordered</th>
                         <th className="px-6 py-4">Total Amount</th>
                         <th className="px-6 py-4">Status</th>
+                        <th className="px-6 py-4 text-center">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -945,6 +986,15 @@ export default function AdminDashboard() {
                                 )}
                               </div>
                             </td>
+                            <td className="px-6 py-4 text-center">
+                              <button
+                                onClick={() => handleDeleteOrderAdmin(o.id)}
+                                title="Delete Order"
+                                className="p-2 text-red-500 hover:bg-red-50 rounded-xl transition-all"
+                              >
+                                <FiTrash2 size={16} />
+                              </button>
+                            </td>
                           </tr>
                         );
                       })}
@@ -966,7 +1016,7 @@ export default function AdminDashboard() {
                                       type="url"
                                       value={trackingInputs.proof_image_url}
                                       onChange={e => setTrackingInputs({ ...trackingInputs, proof_image_url: e.target.value })}
-                                      placeholder="https://images.unsplash.com/photo-1589135304605-71717bc67f8e"
+                                      placeholder="https://images.unsplash.com/photo-1626200419199-391ae4be7a41"
                                       className="input-field py-2 text-xs"
                                     />
                                     <p className="text-[10px] text-gray-400 mt-1">Provide an image URL showing the parcel confirmation or printed invoice receipt.</p>

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiPackage, FiClock, FiChevronDown, FiChevronUp, FiTruck, FiXCircle } from 'react-icons/fi';
-import { getUserOrders, getOrderById, updateOrderStatus } from '../services/api';
+import { FiPackage, FiClock, FiChevronDown, FiChevronUp, FiTruck, FiXCircle, FiTrash2 } from 'react-icons/fi';
+import { getUserOrders, getOrderById, updateOrderStatus, deleteOrder } from '../services/api';
 import toast from 'react-hot-toast';
 
 const STATUS_COLORS = {
@@ -98,6 +98,34 @@ Please process my replacement request. Thank you! 🙏`;
     }
   };
 
+  const handleDeleteOrder = async (orderId) => {
+    if (!window.confirm(`Remove order #${orderId} from history?`)) return;
+    try {
+      const { data } = await deleteOrder(orderId);
+      if (data.success) {
+        toast.success(`Order #${orderId} removed.`);
+        setOrders(prev => prev.filter(o => o.id !== orderId));
+      } else {
+        toast.error('Failed to remove order.');
+      }
+    } catch {
+      toast.error('Failed to remove order.');
+    }
+  };
+
+  const handleClearAllOrders = async () => {
+    if (!window.confirm('Are you sure you want to clear all your order history?')) return;
+    try {
+      for (const o of orders) {
+        await deleteOrder(o.id);
+      }
+      setOrders([]);
+      toast.success('All order history cleared.');
+    } catch {
+      toast.error('Failed to clear orders.');
+    }
+  };
+
   const toggleOrder = async (orderId) => {
     if (expanded === orderId) { setExpanded(null); return; }
     setExpanded(orderId);
@@ -117,10 +145,20 @@ Please process my replacement request. Thank you! 🙏`;
 
   return (
     <div className="section-padding py-10">
-      <div className="flex items-center gap-3 mb-8">
-        <FiPackage className="text-primary" size={28} />
-        <h1 className="section-title">My Orders</h1>
-        <span className="bg-primary-100 text-primary text-sm font-semibold px-3 py-1 rounded-full">{orders.length}</span>
+      <div className="flex items-center justify-between gap-3 mb-8">
+        <div className="flex items-center gap-3">
+          <FiPackage className="text-primary" size={28} />
+          <h1 className="section-title">My Orders</h1>
+          <span className="bg-primary-100 text-primary text-sm font-semibold px-3 py-1 rounded-full">{orders.length}</span>
+        </div>
+        {orders.length > 0 && (
+          <button
+            onClick={handleClearAllOrders}
+            className="text-xs text-red-600 hover:bg-red-50 border border-red-200 font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5"
+          >
+            <FiTrash2 size={13} /> Clear Order History
+          </button>
+        )}
       </div>
 
       {orders.length === 0 ? (
@@ -165,6 +203,13 @@ Please process my replacement request. Thank you! 🙏`;
                         {order.status}
                       </span>
                     </div>
+                    <button
+                      onClick={() => handleDeleteOrder(order.id)}
+                      title="Delete Order"
+                      className="w-9 h-9 rounded-xl border border-red-100 bg-red-50/50 text-red-500 hover:bg-red-100 flex items-center justify-center transition-colors"
+                    >
+                      <FiTrash2 size={15} />
+                    </button>
                     <button
                       id={`order-expand-${order.id}`}
                       onClick={() => toggleOrder(order.id)}
