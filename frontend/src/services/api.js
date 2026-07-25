@@ -31,7 +31,7 @@ import {
 } from 'firebase/firestore';
 
 // ==========================================
-// SEED DATA FOR TAMILAN MART
+// SEED DATA FOR ECHO HEAVEN
 // ==========================================
 
 const SEED_CATEGORIES = [

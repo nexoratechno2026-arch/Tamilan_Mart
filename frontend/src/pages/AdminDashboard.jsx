@@ -429,7 +429,7 @@ export default function AdminDashboard() {
             <FiShield size={32} />
           </div>
           <h2 className="text-2xl font-black text-dark mb-2">Admin Authorization</h2>
-          <p className="text-gray-500 text-sm mb-6">Please enter the security password to access the Tamilan Mart management console.</p>
+          <p className="text-gray-500 text-sm mb-6">Please enter the security password to access the Echo Heaven management console.</p>
           
           <form onSubmit={handleLogin} className="space-y-4">
             <input 
@@ -1298,7 +1298,7 @@ export default function AdminDashboard() {
                       type="text" 
                       value={prodForm.company_name} 
                       onChange={e => setProdForm({ ...prodForm, company_name: e.target.value })}
-                      placeholder="e.g. Tamilan Mart"
+                      placeholder="e.g. Echo Heaven"
                       className="input-field py-2.5" 
                     />
                   </div>

@@ -43,8 +43,8 @@ export default function Footer() {
           <div className="space-y-4">
             <Link to="/" className="flex items-center gap-3">
               <img 
-                src="/Logo.png" 
-                alt="Tamilan Mart Logo" 
+                src="/Echo Heaven.png" 
+                alt="Echo Heaven Logo" 
                 className="h-10 md:h-12 w-auto object-contain hover:scale-105 transition-transform duration-300 brightness-110"
                 onError={(e) => {
                   e.target.style.display = 'none';
@@ -55,7 +55,7 @@ export default function Footer() {
                 <GiSolidLeaf className="text-white text-2xl" />
               </div>
               <div>
-                <span className="block text-lg font-bold text-white">Tamilan Mart</span>
+                <span className="block text-lg font-bold text-white">Echo Heaven</span>
                 <span className="block text-xs text-gray-400">Pure Homemade. Naturally Yours.</span>
               </div>
             </Link>
@@ -67,11 +67,11 @@ export default function Footer() {
                  id="footer-whatsapp" className="w-9 h-9 bg-[#25D366] rounded-lg flex items-center justify-center hover:scale-110 transition-transform">
                 <FaWhatsapp size={18} />
               </a>
-              <a href="https://www.instagram.com/tamilanmart.shop/" target="_blank" rel="noopener noreferrer"
+              <a href="https://www.instagram.com/echoheaven.store/" target="_blank" rel="noopener noreferrer"
                  id="footer-instagram" className="w-9 h-9 bg-gradient-to-br from-[#833AB4] via-[#FD1D1D] to-[#FCB045] rounded-lg flex items-center justify-center hover:scale-110 transition-transform">
                 <FaInstagram size={18} />
               </a>
-              <a href="https://www.facebook.com/profile.php?id=61591920400343" target="_blank" rel="noopener noreferrer"
+              <a href="http://facebook.com/profile.php?id=61592084324670&sk=directory_personal_details" target="_blank" rel="noopener noreferrer"
                  id="footer-facebook" className="w-9 h-9 bg-[#1877F2] rounded-lg flex items-center justify-center hover:scale-110 transition-transform">
                 <FaFacebook size={18} />
               </a>
@@ -132,7 +132,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-3">
                 <FiMail className="text-secondary mt-0.5 shrink-0" size={16} />
-                <span className="text-gray-400 text-sm">tamilanmart2026@gmail.com</span>
+                <a href="mailto:echomart2026@gmail.com" className="text-gray-400 text-sm hover:text-secondary transition-colors">echomart2026@gmail.com</a>
               </li>
               <li className="flex items-start gap-3">
                 <FiMapPin className="text-secondary mt-1 shrink-0" size={16} />
@@ -150,7 +150,7 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="border-t border-white/10 section-padding py-5">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-gray-500 text-sm">© {new Date().getFullYear()} Tamilan Mart. All rights reserved.</p>
+          <p className="text-gray-500 text-sm">© {new Date().getFullYear()} Echo Heaven. All rights reserved.</p>
           <p className="text-gray-600 text-xs">Made with 💚 in Tamil Nadu | Created By Nexora Techno</p>
         </div>
       </div>

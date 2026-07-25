@@ -336,7 +336,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.05),transparent)] pointer-events-none" />
         <motion.div {...fadeUp} className="text-center mb-12">
           <p className="text-secondary font-bold mb-2">Our Pure Promise</p>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-4">Why Choose Tamilan Mart?</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-4">Why Choose Echo Heaven?</h2>
           <p className="text-white/70 max-w-xl mx-auto text-sm md:text-base">We bridge local organic artisans directly with your home. 100% natural, hygienic, and traditional.</p>
         </motion.div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">

@@ -84,8 +84,8 @@ export default function Navbar() {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 group shrink-0">
             <img 
-              src="/Logo.png" 
-              alt="Tamilan Mart Logo" 
+              src="/Echo Heaven.png" 
+              alt="Echo Heaven Logo" 
               className="h-10 md:h-12 w-auto object-contain hover:scale-105 transition-transform duration-300"
               onError={(e) => {
                 // Failback to default icon if image fails to load
@@ -97,7 +97,7 @@ export default function Navbar() {
               <GiSolidLeaf className="text-white text-2xl" />
             </div>
             <div className="hidden sm:block">
-              <span className="block text-base md:text-lg font-bold text-primary leading-tight">Tamilan Mart</span>
+              <span className="block text-base md:text-lg font-bold text-primary leading-tight">Echo Heaven</span>
               <span className="block text-[10px] md:text-xs text-gray-500 leading-tight font-medium">Pure Homemade. Naturally Yours.</span>
             </div>
           </Link>

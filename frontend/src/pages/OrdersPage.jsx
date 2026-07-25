@@ -63,7 +63,7 @@ export default function OrdersPage() {
         const detail = details[orderId] || {};
         const itemsList = detail.items?.map(item => `- ${item.name} (Qty: ${item.quantity})`).join('\n') || '';
         
-        const msg = `Hello Tamilan Mart! 🌿
+        const msg = `Hello Echo Heaven! 🌿
 
 I would like to request a *Replacement* for my order #${orderId} as some items were damaged/incorrect.
 

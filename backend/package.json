@@ -1,7 +1,7 @@
 {
-  "name": "tamilanmart-backend",
+  "name": "echoheaven-backend",
   "version": "1.0.0",
-  "description": "Tamilan Mart – Node.js/Express Backend API",
+  "description": "Echo Heaven – Node.js/Express Backend API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
