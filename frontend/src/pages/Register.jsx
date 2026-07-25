@@ -67,7 +67,7 @@ export default function Register() {
               </div>
             </Link>
             <h1 className="text-2xl font-bold text-dark">Create Account</h1>
-            <p className="text-gray-500 mt-1">Join Echo Heaven today</p>
+            <p className="text-gray-500 mt-1">Join Eco Heaven today</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">

@@ -31,12 +31,12 @@ app.use('/api/reviews',    reviewRoutes);
 app.use('/api/profile',    profileRoutes);
 
 // Health check
-app.get('/api/health', (req, res) => res.json({ status: 'OK', message: 'Echo Heaven API Running' }));
+app.get('/api/health', (req, res) => res.json({ status: 'OK', message: 'Eco Heaven API Running' }));
 
 // Error handler (must be last)
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-  console.log(`🌿 Echo Heaven API running on http://localhost:${PORT}`);
+  console.log(`🌿 Eco Heaven API running on http://localhost:${PORT}`);
 });

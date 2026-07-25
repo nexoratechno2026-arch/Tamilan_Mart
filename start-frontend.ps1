@@ -1,6 +1,6 @@
-# Echo Heaven – Start Frontend (Run this in a separate terminal)
+# Eco Heaven – Start Frontend (Run this in a separate terminal)
 # Usage: Right-click > Run with PowerShell  OR  .\start-frontend.ps1
 
-Write-Host "🌿 Starting Echo Heaven Frontend..." -ForegroundColor Green
+Write-Host "🌿 Starting Eco Heaven Frontend..." -ForegroundColor Green
 Set-Location "$PSScriptRoot\frontend"
 npm run dev

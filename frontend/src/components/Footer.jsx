@@ -43,8 +43,8 @@ export default function Footer() {
           <div className="space-y-4">
             <Link to="/" className="flex items-center gap-3">
               <img 
-                src="/Echo Heaven.png" 
-                alt="Echo Heaven Logo" 
+                src="/eco heaven logo.png" 
+                alt="Eco Heaven Logo" 
                 className="h-10 md:h-12 w-auto object-contain hover:scale-105 transition-transform duration-300 brightness-110"
                 onError={(e) => {
                   e.target.style.display = 'none';
@@ -55,7 +55,7 @@ export default function Footer() {
                 <GiSolidLeaf className="text-white text-2xl" />
               </div>
               <div>
-                <span className="block text-lg font-bold text-white">Echo Heaven</span>
+                <span className="block text-lg font-bold text-white">Eco Heaven</span>
                 <span className="block text-xs text-gray-400">Pure Homemade. Naturally Yours.</span>
               </div>
             </Link>
@@ -67,7 +67,7 @@ export default function Footer() {
                  id="footer-whatsapp" className="w-9 h-9 bg-[#25D366] rounded-lg flex items-center justify-center hover:scale-110 transition-transform">
                 <FaWhatsapp size={18} />
               </a>
-              <a href="https://www.instagram.com/echoheaven.store/" target="_blank" rel="noopener noreferrer"
+              <a href="https://www.instagram.com/ecoheaven.store/" target="_blank" rel="noopener noreferrer"
                  id="footer-instagram" className="w-9 h-9 bg-gradient-to-br from-[#833AB4] via-[#FD1D1D] to-[#FCB045] rounded-lg flex items-center justify-center hover:scale-110 transition-transform">
                 <FaInstagram size={18} />
               </a>
@@ -150,7 +150,7 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="border-t border-white/10 section-padding py-5">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-gray-500 text-sm">© {new Date().getFullYear()} Echo Heaven. All rights reserved.</p>
+          <p className="text-gray-500 text-sm">© {new Date().getFullYear()} Eco Heaven. All rights reserved.</p>
           <p className="text-gray-600 text-xs">Made with 💚 in Tamil Nadu | Created By Nexora Techno</p>
         </div>
       </div>

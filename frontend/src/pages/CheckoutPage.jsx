@@ -71,7 +71,7 @@ export default function CheckoutPage() {
         const deliveryAddress = [form.address1, form.address2, form.city, form.district, form.state, form.pincode, form.landmark]
           .filter(Boolean).join(', ');
 
-        const msg = `Hello Echo Heaven! 🌿
+        const msg = `Hello Eco Heaven! 🌿
 
 I would like to order the following product.
 

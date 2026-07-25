@@ -1,4 +1,23 @@
-const pool = require('../config/db');
+const formatImageUrl = (url) => {
+  if (!url || typeof url !== 'string') return url || '';
+  const trimmed = url.trim();
+  if (trimmed.includes('drive.google.com')) {
+    let fileId = null;
+    const matchFileD = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (matchFileD && matchFileD[1]) {
+      fileId = matchFileD[1];
+    } else {
+      const matchIdParam = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (matchIdParam && matchIdParam[1]) {
+        fileId = matchIdParam[1];
+      }
+    }
+    if (fileId) {
+      return `https://lh3.googleusercontent.com/d/${fileId}`;
+    }
+  }
+  return trimmed;
+};
 
 // GET /api/products?page=1&limit=12&category=&search=&sort=
 exports.getAllProducts = async (req, res, next) => {
@@ -9,7 +28,10 @@ exports.getAllProducts = async (req, res, next) => {
     let conditions = ['1=1'];
     let params = [];
 
-    if (category) { conditions.push('c.slug = ?'); params.push(category); }
+    if (category) { 
+      conditions.push('(c.slug = ? OR c.id = ? OR LOWER(c.name) LIKE ? OR LOWER(p.name) LIKE ?)'); 
+      params.push(category, category, `%${category.toLowerCase()}%`, `%${category.toLowerCase()}%`); 
+    }
     if (search)   { conditions.push('(p.name LIKE ? OR p.short_description LIKE ?)'); params.push(`%${search}%`, `%${search}%`); }
     if (minPrice) { conditions.push('p.price >= ?'); params.push(parseFloat(minPrice)); }
     if (maxPrice) { conditions.push('p.price <= ?'); params.push(parseFloat(maxPrice)); }
@@ -44,7 +66,12 @@ exports.getAllProducts = async (req, res, next) => {
       params
     );
 
-    res.json({ success: true, products, total, page: parseInt(page), limit: parseInt(limit), pages: Math.ceil(total / limit) });
+    const formattedProducts = products.map(p => ({
+      ...p,
+      image_url: formatImageUrl(p.image_url)
+    }));
+
+    res.json({ success: true, products: formattedProducts, total, page: parseInt(page), limit: parseInt(limit), pages: Math.ceil(total / limit) });
   } catch (err) { next(err); }
 };
 
@@ -59,7 +86,8 @@ exports.getFeaturedProducts = async (req, res, next) => {
        LEFT JOIN reviews r ON r.product_id = p.id
        WHERE p.is_featured = 1 GROUP BY p.id LIMIT 8`
     );
-    res.json({ success: true, products });
+    const formatted = products.map(p => ({ ...p, image_url: formatImageUrl(p.image_url) }));
+    res.json({ success: true, products: formatted });
   } catch (err) { next(err); }
 };
 
@@ -74,7 +102,8 @@ exports.getBestsellers = async (req, res, next) => {
        LEFT JOIN reviews r ON r.product_id = p.id
        WHERE p.is_bestseller = 1 GROUP BY p.id LIMIT 8`
     );
-    res.json({ success: true, products });
+    const formatted = products.map(p => ({ ...p, image_url: formatImageUrl(p.image_url) }));
+    res.json({ success: true, products: formatted });
   } catch (err) { next(err); }
 };
 
@@ -89,7 +118,8 @@ exports.getNewArrivals = async (req, res, next) => {
        LEFT JOIN reviews r ON r.product_id = p.id
        WHERE p.is_new_arrival = 1 GROUP BY p.id LIMIT 8`
     );
-    res.json({ success: true, products });
+    const formatted = products.map(p => ({ ...p, image_url: formatImageUrl(p.image_url) }));
+    res.json({ success: true, products: formatted });
   } catch (err) { next(err); }
 };
 
@@ -104,7 +134,8 @@ exports.getTrending = async (req, res, next) => {
        LEFT JOIN reviews r ON r.product_id = p.id
        WHERE p.is_trending = 1 GROUP BY p.id LIMIT 8`
     );
-    res.json({ success: true, products });
+    const formatted = products.map(p => ({ ...p, image_url: formatImageUrl(p.image_url) }));
+    res.json({ success: true, products: formatted });
   } catch (err) { next(err); }
 };
 
@@ -130,7 +161,14 @@ exports.getProductById = async (req, res, next) => {
       [product.category_id, id]
     );
 
-    res.json({ success: true, product: { ...product, images, related } });
+    const formattedProduct = {
+      ...product,
+      image_url: formatImageUrl(product.image_url),
+      images: images.map(img => ({ ...img, image_url: formatImageUrl(img.image_url) })),
+      related: related.map(rel => ({ ...rel, image_url: formatImageUrl(rel.image_url) }))
+    };
+
+    res.json({ success: true, product: formattedProduct });
   } catch (err) { next(err); }
 };
 
@@ -148,6 +186,7 @@ exports.searchProducts = async (req, res, next) => {
        LIMIT 20`,
       [`%${q}%`, `%${q}%`, `%${q}%`]
     );
-    res.json({ success: true, products });
+    const formatted = products.map(p => ({ ...p, image_url: formatImageUrl(p.image_url) }));
+    res.json({ success: true, products: formatted });
   } catch (err) { next(err); }
 };

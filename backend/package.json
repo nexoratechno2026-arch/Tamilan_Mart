@@ -1,7 +1,7 @@
 {
-  "name": "echoheaven-backend",
+  "name": "ecoheaven-backend",
   "version": "1.0.0",
-  "description": "Echo Heaven – Node.js/Express Backend API",
+  "description": "Eco Heaven – Node.js/Express Backend API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

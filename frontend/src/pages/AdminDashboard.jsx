@@ -29,7 +29,8 @@ import {
   updateCategory, 
   deleteCategory, 
   updateOrderStatus,
-  updateOrderTracking
+  updateOrderTracking,
+  formatImageUrl
 } from '../services/api';
 import toast from 'react-hot-toast';
 
@@ -342,6 +343,7 @@ export default function AdminDashboard() {
     const selectedCat = categories.find(c => String(c.id) === String(prodForm.category_id));
     const finalPayload = {
       ...prodForm,
+      image_url: formatImageUrl(prodForm.image_url),
       category_name: selectedCat ? selectedCat.name : prodForm.category_name,
       category_slug: selectedCat ? selectedCat.slug : '',
       price: parseFloat(prodForm.price),
@@ -386,9 +388,14 @@ export default function AdminDashboard() {
       return;
     }
 
+    const catPayload = {
+      ...catForm,
+      image_url: formatImageUrl(catForm.image_url)
+    };
+
     try {
       if (editingCat) {
-        const { data } = await updateCategory(editingCat.slug, catForm);
+        const { data } = await updateCategory(editingCat.slug, catPayload);
         if (data.success) {
           toast.success('Category updated successfully!');
           setCatModalOpen(false);
@@ -397,7 +404,7 @@ export default function AdminDashboard() {
           toast.error(data.message || 'Failed to update category');
         }
       } else {
-        const { data } = await addCategory(catForm);
+        const { data } = await addCategory(catPayload);
         if (data.success) {
           toast.success('Category created successfully!');
           setCatModalOpen(false);
@@ -429,7 +436,7 @@ export default function AdminDashboard() {
             <FiShield size={32} />
           </div>
           <h2 className="text-2xl font-black text-dark mb-2">Admin Authorization</h2>
-          <p className="text-gray-500 text-sm mb-6">Please enter the security password to access the Echo Heaven management console.</p>
+          <p className="text-gray-500 text-sm mb-6">Please enter the security password to access the Eco Heaven management console.</p>
           
           <form onSubmit={handleLogin} className="space-y-4">
             <input 
@@ -1298,7 +1305,7 @@ export default function AdminDashboard() {
                       type="text" 
                       value={prodForm.company_name} 
                       onChange={e => setProdForm({ ...prodForm, company_name: e.target.value })}
-                      placeholder="e.g. Echo Heaven"
+                      placeholder="e.g. Eco Heaven"
                       className="input-field py-2.5" 
                     />
                   </div>

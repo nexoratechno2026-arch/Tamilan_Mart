@@ -702,6 +702,28 @@ export const changePassword = async (data) => {
   }
 };
 
+// Google Drive URL Formatter
+export const formatImageUrl = (url) => {
+  if (!url || typeof url !== 'string') return url || '';
+  const trimmed = url.trim();
+  if (trimmed.includes('drive.google.com')) {
+    let fileId = null;
+    const matchFileD = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (matchFileD && matchFileD[1]) {
+      fileId = matchFileD[1];
+    } else {
+      const matchIdParam = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (matchIdParam && matchIdParam[1]) {
+        fileId = matchIdParam[1];
+      }
+    }
+    if (fileId) {
+      return `https://lh3.googleusercontent.com/d/${fileId}`;
+    }
+  }
+  return trimmed;
+};
+
 // Products
 export const getProducts = async (params = {}) => {
   let products = [];
@@ -712,58 +734,84 @@ export const getProducts = async (params = {}) => {
   }
 
   // Filter & Sort in JavaScript for high fidelity + index safety
-  let result = [...products];
+  let result = products.map(p => ({
+    ...p,
+    image_url: formatImageUrl(p.image_url)
+  }));
 
   if (params.category) {
-    const cat = SEED_CATEGORIES.find(c => 
-      String(c.id) === String(params.category) || 
-      c.slug === params.category || 
-      c.name.toLowerCase() === String(params.category).toLowerCase()
+    const rawCat = String(params.category).toLowerCase().trim();
+    let categoriesList = SEED_CATEGORIES;
+    if (isMock) {
+      categoriesList = await mockDbService.getCategories();
+    }
+    const cat = categoriesList.find(c => 
+      String(c.id) === rawCat || 
+      c.slug.toLowerCase() === rawCat || 
+      c.name.toLowerCase() === rawCat ||
+      c.slug.toLowerCase().includes(rawCat) ||
+      rawCat.includes(c.slug.toLowerCase()) ||
+      c.name.toLowerCase().includes(rawCat) ||
+      rawCat.includes(c.name.toLowerCase())
     );
+
     if (cat) {
-      result = result.filter(p => String(p.category_id) === String(cat.id));
+      result = result.filter(p => 
+        String(p.category_id) === String(cat.id) || 
+        (p.category_name && p.category_name.toLowerCase() === cat.name.toLowerCase()) ||
+        (p.category_slug && p.category_slug === cat.slug) ||
+        (p.name && p.name.toLowerCase().includes(rawCat)) ||
+        (p.short_description && p.short_description.toLowerCase().includes(rawCat))
+      );
     } else {
-      result = result.filter(p => String(p.category_id) === String(params.category) || p.category_name === params.category);
+      result = result.filter(p => 
+        String(p.category_id) === rawCat || 
+        (p.category_name && p.category_name.toLowerCase().includes(rawCat)) ||
+        (p.category_slug && p.category_slug.includes(rawCat)) ||
+        (p.name && p.name.toLowerCase().includes(rawCat)) ||
+        (p.short_description && p.short_description.toLowerCase().includes(rawCat))
+      );
     }
   }
 
   if (params.q) {
     const queryStr = params.q.toLowerCase();
     result = result.filter(p => 
-      p.name.toLowerCase().includes(queryStr) || 
-      p.short_description.toLowerCase().includes(queryStr)
+      (p.name && p.name.toLowerCase().includes(queryStr)) || 
+      (p.short_description && p.short_description.toLowerCase().includes(queryStr)) ||
+      (p.category_name && p.category_name.toLowerCase().includes(queryStr))
     );
   }
 
   // Sort
   if (params.sort) {
     if (params.sort === 'popular') {
-      result.sort((a, b) => b.review_count - a.review_count);
+      result.sort((a, b) => (b.review_count || 0) - (a.review_count || 0));
     } else if (params.sort === 'latest') {
       result.sort((a, b) => b.id - a.id);
     } else if (params.sort === 'price_asc') {
       result.sort((a, b) => {
-        const pA = a.selling_price || (a.price - (a.price * a.discount_percent / 100));
-        const pB = b.selling_price || (b.price - (b.price * b.discount_percent / 100));
+        const pA = a.selling_price || (a.price - (a.price * (a.discount_percent || 0) / 100));
+        const pB = b.selling_price || (b.price - (b.price * (b.discount_percent || 0) / 100));
         return pA - pB;
       });
     } else if (params.sort === 'price_desc') {
       result.sort((a, b) => {
-        const pA = a.selling_price || (a.price - (a.price * a.discount_percent / 100));
-        const pB = b.selling_price || (b.price - (b.price * b.discount_percent / 100));
+        const pA = a.selling_price || (a.price - (a.price * (a.discount_percent || 0) / 100));
+        const pB = b.selling_price || (b.price - (b.price * (b.discount_percent || 0) / 100));
         return pB - pA;
       });
     }
   }
 
-  return { data: { success: true, products: result } };
+  return { data: { success: true, products: result, total: result.length } };
 };
 
 export const getProductById = async (id) => {
   if (isMock) {
     try {
       const product = await mockDbService.getProductById(id);
-      return { data: { success: true, product } };
+      return { data: { success: true, product: product ? { ...product, image_url: formatImageUrl(product.image_url) } : null } };
     } catch (err) {
       return { data: { success: false, message: err.message } };
     }
@@ -774,7 +822,8 @@ export const getProductById = async (id) => {
     const docRef = doc(fbDb, 'products', String(id));
     const docSnap = await getDoc(docRef);
     if (!docSnap.exists()) return { data: { success: false, message: 'Product not found' } };
-    return { data: { success: true, product: docSnap.data() } };
+    const pData = docSnap.data();
+    return { data: { success: true, product: { ...pData, image_url: formatImageUrl(pData.image_url) } } };
   } catch (error) {
     return { data: { success: false, message: error.message } };
   }
@@ -817,7 +866,29 @@ export const getCategories = async () => {
   } else {
     categories = await getDocsAsArray('categories');
   }
-  return { data: { success: true, categories } };
+  
+  let products = [];
+  if (isMock) {
+    products = await mockDbService.getProducts();
+  } else {
+    products = await getDocsAsArray('products');
+  }
+
+  const updatedCategories = categories.map(cat => {
+    const count = products.filter(p => 
+      String(p.category_id) === String(cat.id) ||
+      (p.category_name && p.category_name.toLowerCase() === cat.name.toLowerCase()) ||
+      (p.category_slug && p.category_slug === cat.slug) ||
+      (cat.name.toLowerCase().includes('soap') && p.name.toLowerCase().includes('soap'))
+    ).length;
+    return { 
+      ...cat, 
+      image_url: formatImageUrl(cat.image_url),
+      product_count: count > 0 ? count : (cat.product_count || 0)
+    };
+  });
+
+  return { data: { success: true, categories: updatedCategories } };
 };
 
 export const getCategoryBySlug = async (slug) => {
@@ -827,9 +898,20 @@ export const getCategoryBySlug = async (slug) => {
   } else {
     categories = await getDocsAsArray('categories');
   }
-  const category = categories.find(c => c.slug === slug);
+  
+  const rawCat = String(slug || '').toLowerCase().trim();
+  const category = categories.find(c => 
+    c.slug === slug || 
+    c.slug.toLowerCase() === rawCat || 
+    c.name.toLowerCase() === rawCat ||
+    String(c.id) === rawCat ||
+    c.slug.toLowerCase().includes(rawCat) ||
+    rawCat.includes(c.slug.toLowerCase()) ||
+    c.name.toLowerCase().includes(rawCat) ||
+    rawCat.includes(c.name.toLowerCase())
+  );
   if (!category) return { data: { success: false, message: 'Category not found' } };
-  return { data: { success: true, category } };
+  return { data: { success: true, category: { ...category, image_url: formatImageUrl(category.image_url) } } };
 };
 
 // Wishlist

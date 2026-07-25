@@ -8,7 +8,7 @@ import {
 import { GiSolidLeaf } from 'react-icons/gi';
 import ProductCard from '../components/ProductCard';
 import StarRating from '../components/StarRating';
-import { getProductById, getReviews, addReview } from '../services/api';
+import { getProductById, getReviews, addReview, formatImageUrl } from '../services/api';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
@@ -66,7 +66,7 @@ export default function ProductDetail() {
     finally { setSubmitting(false); }
   };
 
-  const images = product ? [product.image_url, ...(product.images?.map(i => i.image_url) || [])] : [];
+  const images = product ? [formatImageUrl(product.image_url), ...(product.images?.map(i => formatImageUrl(i.image_url)) || [])] : [];
   const uniqueImages = [...new Set(images)];
   const sellingPrice = product ? (product.price - (product.price * product.discount_percent / 100)).toFixed(2) : 0;
 
@@ -95,7 +95,7 @@ export default function ProductDetail() {
         <div>
           <div className="relative aspect-square rounded-3xl overflow-hidden bg-primary-50 mb-4 img-zoom">
             <img
-              src={uniqueImages[imgIndex] || product.image_url}
+              src={formatImageUrl(uniqueImages[imgIndex] || product.image_url)}
               alt={product.name}
               className="w-full h-full object-cover"
               onError={e => e.target.src = 'https://placehold.co/600x600/f0faf4/2D6A4F?text=Product'}
