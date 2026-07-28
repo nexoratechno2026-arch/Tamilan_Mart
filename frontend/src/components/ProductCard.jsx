@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiHeart, FiEye, FiShoppingBag, FiStar } from 'react-icons/fi';
 import { useWishlist } from '../context/WishlistContext';
-import { formatImageUrl } from '../services/api';
+import { formatImageUrl, getFallbackImage } from '../services/api';
 
 export default function ProductCard({ product, index = 0 }) {
   const { isInWishlist, toggleWishlist } = useWishlist();
@@ -22,11 +22,11 @@ export default function ProductCard({ product, index = 0 }) {
       {/* Image */}
       <div className="relative img-zoom aspect-square overflow-hidden bg-primary-50">
         <img
-          src={formatImageUrl(product.image_url)}
+          src={formatImageUrl(product.image_url, product.name)}
           alt={product.name}
           onError={(e) => {
             e.target.onerror = null;
-            e.target.src = 'https://placehold.co/400x400/f0faf4/2D6A4F?text=' + encodeURIComponent(product.name.slice(0, 12));
+            e.target.src = getFallbackImage(product.name, 400, 400);
           }}
           loading="lazy"
           className="w-full h-full object-cover"

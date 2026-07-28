@@ -132,7 +132,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-3">
                 <FiMail className="text-secondary mt-0.5 shrink-0" size={16} />
-                <a href="mailto:echomart2026@gmail.com" className="text-gray-400 text-sm hover:text-secondary transition-colors">echomart2026@gmail.com</a>
+                <a href="mailto:ecoheaven2026@gmail.com" className="text-gray-400 text-sm hover:text-secondary transition-colors">ecoheaven2026@gmail.com</a>
               </li>
               <li className="flex items-start gap-3">
                 <FiMapPin className="text-secondary mt-1 shrink-0" size={16} />

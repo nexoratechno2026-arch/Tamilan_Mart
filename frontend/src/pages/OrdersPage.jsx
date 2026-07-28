@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiPackage, FiClock, FiChevronDown, FiChevronUp, FiTruck, FiXCircle, FiTrash2 } from 'react-icons/fi';
-import { getUserOrders, getOrderById, updateOrderStatus, deleteOrder } from '../services/api';
+import { getUserOrders, getOrderById, updateOrderStatus, deleteOrder, formatImageUrl, getFallbackImage } from '../services/api';
 import toast from 'react-hot-toast';
 
 const STATUS_COLORS = {
@@ -258,9 +258,12 @@ Please process my replacement request. Thank you! 🙏`;
                             <div className="space-y-3">
                               {detail.items?.map(item => (
                                 <div key={item.id} className="flex items-center gap-3">
-                                  <img src={item.image_url} alt={item.name}
+                                  <img src={formatImageUrl(item.image_url, item.name)} alt={item.name}
                                     className="w-12 h-12 rounded-xl object-cover bg-primary-50"
-                                    onError={e => e.target.src = 'https://placehold.co/48x48/f0faf4/2D6A4F?text=P'} />
+                                    onError={e => {
+                                      e.target.onerror = null;
+                                      e.target.src = getFallbackImage(item.name || 'Product', 80, 80);
+                                    }} />
                                   <div className="flex-1">
                                     <p className="text-sm font-medium text-dark">{item.name}</p>
                                     <p className="text-xs text-gray-500">Qty: {item.quantity} × ₹{parseFloat(item.price).toFixed(2)}</p>

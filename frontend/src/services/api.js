@@ -31,7 +31,7 @@ import {
 } from 'firebase/firestore';
 
 // ==========================================
-// SEED DATA FOR ECHO HEAVEN
+// SEED DATA FOR ECO HEAVEN
 // ==========================================
 
 const SEED_CATEGORIES = [
@@ -425,6 +425,81 @@ const SEED_PRODUCTS = [
     is_trending: 1,
     avg_rating: 4.6,
     review_count: 15
+  },
+  {
+    id: 16,
+    category_id: 7,
+    category_name: 'Handmade Soaps',
+    name: 'Red Wine Soap',
+    slug: 'red-wine-soap',
+    short_description: 'Red Wine Soap is a handmade herbal soap with anti-aging properties.',
+    description: 'Enriched with natural red wine extracts and cold-pressed oils. Rich in polyphenols and antioxidants to fight skin aging and restore youthfulness.',
+    ingredients: 'Red wine extract, coconut oil, olive oil, essential oils.',
+    health_benefits: 'Anti-aging, skin tightening, boosts natural glow.',
+    usage_instructions: 'Use daily for bath.',
+    weight: '100g',
+    price: 150.00,
+    discount_percent: 33,
+    stock: 80,
+    image_url: 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?auto=format&fit=crop&w=600&q=80',
+    delivery_info: 'Delivered in 3-5 days.',
+    return_policy: 'Non-returnable.',
+    is_featured: 1,
+    is_bestseller: 1,
+    is_new_arrival: 1,
+    is_trending: 1,
+    avg_rating: 4.8,
+    review_count: 15
+  },
+  {
+    id: 17,
+    category_id: 7,
+    category_name: 'Handmade Soaps',
+    name: 'Goat Milk Soap',
+    slug: 'goat-milk-soap',
+    short_description: 'Goat Milk Soap is a gentle handmade soap for deep skin moisturizing.',
+    description: 'Nourishing goat milk soap rich in alpha-hydroxy acids (AHAs) that gently cleanse, moisturize, and soften dry or sensitive skin.',
+    ingredients: 'Fresh goat milk, coconut oil, shea butter.',
+    health_benefits: 'Deep hydration, smooth texture, gentle on sensitive skin.',
+    usage_instructions: 'Lather gently and rinse.',
+    weight: '100g',
+    price: 150.00,
+    discount_percent: 33,
+    stock: 90,
+    image_url: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80',
+    delivery_info: 'Delivered in 3-5 days.',
+    return_policy: 'Non-returnable.',
+    is_featured: 1,
+    is_bestseller: 1,
+    is_new_arrival: 1,
+    is_trending: 1,
+    avg_rating: 4.9,
+    review_count: 22
+  },
+  {
+    id: 18,
+    category_id: 6,
+    category_name: 'Herbal Powders',
+    name: '40 Mixed Herbal Hair Pack Powder',
+    slug: '40-mixed-herbal-hair-pack-powder',
+    short_description: '40 Mixed Herbal Hair Pack Powder is a natural blend of 40 traditional herbs.',
+    description: 'A grand traditional blend of 40 rare Siddha herbs including Bringha, Amla, Shikakai, Hibiscus, Vetiver, and Henna. Promotes thick hair growth and cools head.',
+    ingredients: 'Amla, Bhringraj, Shikakai, Hibiscus, Vetiver, Neem, Tulsi, Rosemary + 32 herbs.',
+    health_benefits: 'Stops hair fall, promotes thick hair growth, natural hair conditioner.',
+    usage_instructions: 'Mix 2 tbsp with curd/water, apply on hair for 30 mins and wash.',
+    weight: '200g',
+    price: 250.00,
+    discount_percent: 16,
+    stock: 100,
+    image_url: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80',
+    delivery_info: 'Delivered in 3-5 days.',
+    return_policy: 'Non-returnable.',
+    is_featured: 1,
+    is_bestseller: 1,
+    is_new_arrival: 1,
+    is_trending: 1,
+    avg_rating: 4.9,
+    review_count: 36
   }
 ];
 
@@ -432,23 +507,53 @@ const SEED_PRODUCTS = [
 seedMockData(SEED_CATEGORIES, SEED_PRODUCTS);
 
 // Seeding Real Firestore if connected and empty
-let isFirestoreSeeded = false;
+let isFirestoreSeedingPromise = null;
 const seedRealFirestore = async () => {
-  // Client-side Firestore seeding disabled to allow empty catalog management.
-  return;
+  if (isMock) return;
+  if (isFirestoreSeedingPromise) return isFirestoreSeedingPromise;
+
+  isFirestoreSeedingPromise = (async () => {
+    try {
+      const prodSnap = await getDocs(collection(fbDb, 'products'));
+      if (prodSnap.empty) {
+        console.log('🌱 Seeding Firestore with initial products...');
+        for (const p of SEED_PRODUCTS) {
+          await setDoc(doc(fbDb, 'products', String(p.id)), p);
+        }
+      }
+      const catSnap = await getDocs(collection(fbDb, 'categories'));
+      if (catSnap.empty) {
+        console.log('🌱 Seeding Firestore with initial categories...');
+        for (const c of SEED_CATEGORIES) {
+          await setDoc(doc(fbDb, 'categories', String(c.id)), c);
+        }
+      }
+    } catch (err) {
+      console.warn('⚠️ Could not auto-seed Firestore:', err);
+    }
+  })();
+
+  return isFirestoreSeedingPromise;
 };
 
-// ==========================================
-// UNIFIED E-COMMERCE API METHODS
-// ==========================================
-
-// Helper to query firestore and return as array
+// Helper to query firestore and return as array (with automatic fallback to seed data)
 const getDocsAsArray = async (colName) => {
-  await seedRealFirestore();
-  const snap = await getDocs(collection(fbDb, colName));
-  const list = [];
-  snap.forEach(d => list.push(d.data()));
-  return list;
+  try {
+    await seedRealFirestore();
+    const snap = await getDocs(collection(fbDb, colName));
+    const list = [];
+    snap.forEach(d => list.push(d.data()));
+    if (list.length === 0) {
+      if (colName === 'products') return SEED_PRODUCTS;
+      if (colName === 'categories') return SEED_CATEGORIES;
+    }
+    return list;
+  } catch (err) {
+    console.warn(`⚠️ Firestore fetch failed for ${colName}, falling back to seed data:`, err);
+    if (colName === 'products') return SEED_PRODUCTS;
+    if (colName === 'categories') return SEED_CATEGORIES;
+    return [];
+  }
 };
 
 // Auth
@@ -702,25 +807,105 @@ export const changePassword = async (data) => {
   }
 };
 
-// Google Drive URL Formatter
-export const formatImageUrl = (url) => {
-  if (!url || typeof url !== 'string') return url || '';
+// Smart Keyword-based Image Provider for Products when image_url is missing
+export const getSmartProductImage = (name = 'Product') => {
+  const lower = String(name || '').toLowerCase();
+  
+  if (lower.includes('red wine')) {
+    return 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('goat milk') || lower.includes('milk soap')) {
+    return 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('kuppaimeni') || lower.includes('neem') || lower.includes('soap')) {
+    return 'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('hair pack') || lower.includes('hair powder') || lower.includes('herbal hair') || lower.includes('amla')) {
+    return 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('hair oil') || lower.includes('oil')) {
+    return 'https://images.unsplash.com/photo-1608248597263-00079e96147a?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('honey')) {
+    return 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('pickle') || lower.includes('mango')) {
+    return 'https://images.unsplash.com/photo-1626200419199-391ae4be7a41?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('turmeric')) {
+    return 'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('jaggery') || lower.includes('palm')) {
+    return 'https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('halwa') || lower.includes('sweet')) {
+    return 'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('snack') || lower.includes('murukku') || lower.includes('cookie')) {
+    return 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('spice') || lower.includes('masala') || lower.includes('sambar')) {
+    return 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80';
+  }
+
+  return 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?auto=format&fit=crop&w=600&q=80';
+};
+
+// SVG Image Fallback Generator (100% reliable local rendering, no third party dependency)
+export const getFallbackImage = (name = 'Product', width = 400, height = 400) => {
+  const cleanText = String(name || 'Product').slice(0, 20);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+    <rect width="100%" height="100%" fill="#F0FAF4"/>
+    <rect x="5%" y="5%" width="90%" height="90%" rx="16" fill="#E2F4E9"/>
+    <path d="M ${width*0.3} ${height*0.38} Q ${width*0.5} ${height*0.18} ${width*0.7} ${height*0.38} Q ${width*0.8} ${height*0.58} ${width*0.5} ${height*0.78} Q ${width*0.2} ${height*0.58} ${width*0.3} ${height*0.38}" fill="#2D6A4F" opacity="0.2"/>
+    <text x="50%" y="46%" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="${Math.max(14, Math.floor(width/16))}px" fill="#2D6A4F" text-anchor="middle" dominant-baseline="middle">🌿 Tamilan Mart</text>
+    <text x="50%" y="60%" font-family="system-ui, -apple-system, sans-serif" font-weight="600" font-size="${Math.max(12, Math.floor(width/22))}px" fill="#40916C" text-anchor="middle" dominant-baseline="middle">${cleanText}</text>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+};
+
+// Google Drive & Image URL Formatter
+export const formatImageUrl = (url, fallbackName = 'Product') => {
+  if (!url || typeof url !== 'string' || url.trim() === '') {
+    return getSmartProductImage(fallbackName);
+  }
   const trimmed = url.trim();
-  if (trimmed.includes('drive.google.com')) {
+
+  if (
+    trimmed.includes('drive.google.com') ||
+    trimmed.includes('docs.google.com') ||
+    trimmed.includes('googleusercontent.com')
+  ) {
     let fileId = null;
+
+    // Pattern 1: /file/d/FILE_ID
     const matchFileD = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
     if (matchFileD && matchFileD[1]) {
       fileId = matchFileD[1];
-    } else {
+    }
+
+    // Pattern 2: id=FILE_ID
+    if (!fileId) {
       const matchIdParam = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       if (matchIdParam && matchIdParam[1]) {
         fileId = matchIdParam[1];
       }
     }
+
+    // Pattern 3: /d/FILE_ID (lh3 links)
+    if (!fileId) {
+      const matchLh3 = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (matchLh3 && matchLh3[1]) {
+        fileId = matchLh3[1];
+      }
+    }
+
     if (fileId) {
-      return `https://lh3.googleusercontent.com/d/${fileId}`;
+      // High-res Google Drive Thumbnail API (100% embeddable in <img> tags with CORS support)
+      return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
     }
   }
+
   return trimmed;
 };
 
@@ -813,6 +998,10 @@ export const getProductById = async (id) => {
       const product = await mockDbService.getProductById(id);
       return { data: { success: true, product: product ? { ...product, image_url: formatImageUrl(product.image_url) } : null } };
     } catch (err) {
+      const seedProd = SEED_PRODUCTS.find(p => String(p.id) === String(id));
+      if (seedProd) {
+        return { data: { success: true, product: { ...seedProd, image_url: formatImageUrl(seedProd.image_url) } } };
+      }
       return { data: { success: false, message: err.message } };
     }
   }
@@ -821,10 +1010,20 @@ export const getProductById = async (id) => {
     await seedRealFirestore();
     const docRef = doc(fbDb, 'products', String(id));
     const docSnap = await getDoc(docRef);
-    if (!docSnap.exists()) return { data: { success: false, message: 'Product not found' } };
+    if (!docSnap.exists()) {
+      const seedProd = SEED_PRODUCTS.find(p => String(p.id) === String(id));
+      if (seedProd) {
+        return { data: { success: true, product: { ...seedProd, image_url: formatImageUrl(seedProd.image_url) } } };
+      }
+      return { data: { success: false, message: 'Product not found' } };
+    }
     const pData = docSnap.data();
     return { data: { success: true, product: { ...pData, image_url: formatImageUrl(pData.image_url) } } };
   } catch (error) {
+    const seedProd = SEED_PRODUCTS.find(p => String(p.id) === String(id));
+    if (seedProd) {
+      return { data: { success: true, product: { ...seedProd, image_url: formatImageUrl(seedProd.image_url) } } };
+    }
     return { data: { success: false, message: error.message } };
   }
 };

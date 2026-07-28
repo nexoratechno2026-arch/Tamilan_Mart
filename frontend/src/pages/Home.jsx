@@ -16,7 +16,7 @@ import { GiSolidLeaf, GiHoneycomb, GiPlantSeed } from 'react-icons/gi';
 import ProductCard from '../components/ProductCard';
 import SkeletonCard from '../components/SkeletonCard';
 import StarRating from '../components/StarRating';
-import { getFeatured, getBestsellers, getNewArrivals, getTrending, getCategories, formatImageUrl } from '../services/api';
+import { getFeatured, getBestsellers, getNewArrivals, getTrending, getCategories, formatImageUrl, getFallbackImage } from '../services/api';
 
 const fadeUp = { initial: { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6 } };
 
@@ -279,11 +279,11 @@ export default function Home() {
               >
                 <div className="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border-2 border-gray-100 group-hover:border-primary group-hover:shadow-md transition-all bg-primary-50 flex items-center justify-center">
                   <img 
-                    src={formatImageUrl(cat.image_url)} 
+                    src={formatImageUrl(cat.image_url, cat.name)} 
                     alt={cat.name} 
                     onError={(e) => { 
                       e.target.onerror = null;
-                      e.target.src = 'https://placehold.co/100x100/e6f4ea/2D6A4F?text=' + encodeURIComponent(cat.name.slice(0, 8)); 
+                      e.target.src = getFallbackImage(cat.name, 100, 100); 
                     }}
                     className="w-full h-full object-cover" 
                   />

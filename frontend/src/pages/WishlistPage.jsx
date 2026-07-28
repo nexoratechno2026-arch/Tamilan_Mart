@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiHeart, FiShoppingBag, FiTrash2 } from 'react-icons/fi';
 import { useWishlist } from '../context/WishlistContext';
+import { formatImageUrl, getFallbackImage } from '../services/api';
 
 export default function WishlistPage() {
   const { wishlist, toggleWishlist, loading } = useWishlist();
@@ -49,10 +50,13 @@ export default function WishlistPage() {
                 >
                   <div className="relative aspect-square img-zoom overflow-hidden bg-primary-50">
                     <img
-                      src={product.image_url}
+                      src={formatImageUrl(product.image_url, product.name)}
                       alt={product.name}
                       className="w-full h-full object-cover"
-                      onError={e => e.target.src = 'https://placehold.co/400x400/f0faf4/2D6A4F?text=Product'}
+                      onError={e => {
+                        e.target.onerror = null;
+                        e.target.src = getFallbackImage(product.name, 400, 400);
+                      }}
                     />
                     <button
                       id={`wishlist-remove-${product.id}`}

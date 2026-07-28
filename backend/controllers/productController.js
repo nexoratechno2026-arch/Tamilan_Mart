@@ -1,19 +1,30 @@
 const formatImageUrl = (url) => {
   if (!url || typeof url !== 'string') return url || '';
   const trimmed = url.trim();
-  if (trimmed.includes('drive.google.com')) {
+  if (
+    trimmed.includes('drive.google.com') ||
+    trimmed.includes('docs.google.com') ||
+    trimmed.includes('googleusercontent.com')
+  ) {
     let fileId = null;
     const matchFileD = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
     if (matchFileD && matchFileD[1]) {
       fileId = matchFileD[1];
-    } else {
+    }
+    if (!fileId) {
       const matchIdParam = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       if (matchIdParam && matchIdParam[1]) {
         fileId = matchIdParam[1];
       }
     }
+    if (!fileId) {
+      const matchLh3 = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (matchLh3 && matchLh3[1]) {
+        fileId = matchLh3[1];
+      }
+    }
     if (fileId) {
-      return `https://lh3.googleusercontent.com/d/${fileId}`;
+      return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
     }
   }
   return trimmed;

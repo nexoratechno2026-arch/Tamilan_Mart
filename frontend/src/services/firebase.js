@@ -74,8 +74,13 @@ const setLocalData = (key, data) => {
   localStorage.setItem(key, JSON.stringify(data));
 };
 
+let cachedSeedCategories = [];
+let cachedSeedProducts = [];
+
 // Seed initial mock database if empty
 export const seedMockData = (categories, products) => {
+  cachedSeedCategories = categories;
+  cachedSeedProducts = products;
   if (!localStorage.getItem('tm_categories') || getLocalData('tm_categories').length === 0) {
     setLocalData('tm_categories', categories);
   }
@@ -212,11 +217,21 @@ export const mockAuthService = {
 
 export const mockDbService = {
   async getCategories() {
-    return getLocalData('tm_categories');
+    let cats = getLocalData('tm_categories');
+    if ((!cats || cats.length === 0) && cachedSeedCategories.length > 0) {
+      cats = cachedSeedCategories;
+      setLocalData('tm_categories', cats);
+    }
+    return cats || [];
   },
 
   async getProducts() {
-    return getLocalData('tm_products');
+    let prods = getLocalData('tm_products');
+    if ((!prods || prods.length === 0) && cachedSeedProducts.length > 0) {
+      prods = cachedSeedProducts;
+      setLocalData('tm_products', prods);
+    }
+    return prods || [];
   },
 
   async getProductById(id) {

@@ -8,7 +8,7 @@ import {
 import { GiSolidLeaf } from 'react-icons/gi';
 import ProductCard from '../components/ProductCard';
 import StarRating from '../components/StarRating';
-import { getProductById, getReviews, addReview, formatImageUrl } from '../services/api';
+import { getProductById, getReviews, addReview, formatImageUrl, getFallbackImage } from '../services/api';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
@@ -95,10 +95,13 @@ export default function ProductDetail() {
         <div>
           <div className="relative aspect-square rounded-3xl overflow-hidden bg-primary-50 mb-4 img-zoom">
             <img
-              src={formatImageUrl(uniqueImages[imgIndex] || product.image_url)}
+              src={formatImageUrl(uniqueImages[imgIndex] || product.image_url, product.name)}
               alt={product.name}
               className="w-full h-full object-cover"
-              onError={e => e.target.src = 'https://placehold.co/600x600/f0faf4/2D6A4F?text=Product'}
+              onError={e => {
+                e.target.onerror = null;
+                e.target.src = getFallbackImage(product.name, 600, 600);
+              }}
             />
             {product.discount_percent > 0 && (
               <span className="badge-discount text-sm px-3 py-1">{product.discount_percent}% OFF</span>

@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaWhatsapp } from 'react-icons/fa';
 import { FiPackage, FiUser, FiMapPin } from 'react-icons/fi';
-import { createOrder } from '../services/api';
+import { createOrder, formatImageUrl, getFallbackImage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 
@@ -217,10 +217,13 @@ Please confirm my order. Thank you! 🙏`;
 
             <div className="flex gap-4 mb-6">
               <img
-                src={product.image_url}
+                src={formatImageUrl(product.image_url, product.name)}
                 alt={product.name}
                 className="w-20 h-20 rounded-xl object-cover bg-primary-50"
-                onError={e => e.target.src = 'https://placehold.co/80x80/f0faf4/2D6A4F?text=P'}
+                onError={e => {
+                  e.target.onerror = null;
+                  e.target.src = getFallbackImage(product.name, 80, 80);
+                }}
               />
               <div className="flex-1">
                 <p className="font-semibold text-dark text-sm leading-tight">{product.name}</p>
