@@ -947,30 +947,27 @@ export const getProducts = async (params = {}) => {
       const pCatId = String(p.category_id || '').toLowerCase().trim();
       const pCatName = String(p.category_name || '').toLowerCase().trim();
       const pCatSlug = String(p.category_slug || '').toLowerCase().trim();
-      const pName = String(p.name || '').toLowerCase();
-      const pDesc = String(p.short_description || '').toLowerCase();
+
+      if (!cat) {
+        return (
+          (pCatId && pCatId === rawCat) ||
+          (pCatSlug && (pCatSlug === rawCat || pCatSlug.includes(rawCat) || rawCat.includes(pCatSlug))) ||
+          (pCatName && (pCatName === rawCat || pCatName.includes(rawCat) || rawCat.includes(pCatName)))
+        );
+      }
+
+      const catId = String(cat.id).toLowerCase().trim();
+      const catName = String(cat.name).toLowerCase().trim();
+      const catSlug = String(cat.slug).toLowerCase().trim();
 
       // 1. Direct ID match
-      if (pCatId && cat && pCatId === String(cat.id).toLowerCase()) return true;
-      if (pCatId && pCatId === rawCat) return true;
+      if (pCatId && (pCatId === catId || pCatId === rawCat)) return true;
 
-      // 2. Slug match (exact or substring)
-      if (pCatSlug && cat && (pCatSlug === cat.slug.toLowerCase() || pCatSlug.includes(cat.slug.toLowerCase()) || cat.slug.toLowerCase().includes(pCatSlug))) return true;
-      if (pCatSlug && (pCatSlug === rawCat || pCatSlug.includes(rawCat) || rawCat.includes(pCatSlug))) return true;
+      // 2. Category Slug match
+      if (pCatSlug && (pCatSlug === catSlug || pCatSlug === rawCat || pCatSlug.includes(catSlug) || catSlug.includes(pCatSlug) || pCatSlug.includes(rawCat) || rawCat.includes(pCatSlug))) return true;
 
-      // 3. Name match (exact or substring - e.g. "Spices" matches "Organic Spices")
-      if (pCatName && cat && (pCatName === cat.name.toLowerCase() || pCatName.includes(cat.name.toLowerCase()) || cat.name.toLowerCase().includes(pCatName))) return true;
-      if (pCatName && (pCatName === rawCat || pCatName.includes(rawCat) || rawCat.includes(pCatName))) return true;
-
-      // 4. Product Name or Short Description match
-      if (pName.includes(rawCat) || pDesc.includes(rawCat)) return true;
-      if (cat && (pName.includes(cat.name.toLowerCase()) || pName.includes(cat.slug.toLowerCase()))) return true;
-
-      // 5. Special keyword mapping (e.g. Spices <-> Masala/Powder/Podi/Spice)
-      if ((rawCat.includes('spice') || (cat && cat.name.toLowerCase().includes('spice'))) && 
-          (pName.includes('masala') || pName.includes('powder') || pName.includes('podi') || pName.includes('spice') || pCatName.includes('spice'))) {
-        return true;
-      }
+      // 3. Category Name match
+      if (pCatName && (pCatName === catName || pCatName === rawCat || pCatName.includes(catName) || catName.includes(pCatName) || pCatName.includes(rawCat) || rawCat.includes(pCatName))) return true;
 
       return false;
     });
@@ -1091,15 +1088,25 @@ export const getCategories = async () => {
   }
 
   const updatedCategories = categories.map(cat => {
-    const count = products.filter(p => 
-      String(p.category_id) === String(cat.id) ||
-      (p.category_name && p.category_name.toLowerCase() === cat.name.toLowerCase()) ||
-      (p.category_slug && p.category_slug === cat.slug) ||
-      (cat.name.toLowerCase().includes('soap') && p.name.toLowerCase().includes('soap'))
-    ).length;
+    const catId = String(cat.id).toLowerCase().trim();
+    const catName = String(cat.name).toLowerCase().trim();
+    const catSlug = String(cat.slug).toLowerCase().trim();
+
+    const count = products.filter(p => {
+      const pCatId = String(p.category_id || '').toLowerCase().trim();
+      const pCatName = String(p.category_name || '').toLowerCase().trim();
+      const pCatSlug = String(p.category_slug || '').toLowerCase().trim();
+
+      return (
+        (pCatId && pCatId === catId) ||
+        (pCatSlug && (pCatSlug === catSlug || pCatSlug.includes(catSlug) || catSlug.includes(pCatSlug))) ||
+        (pCatName && (pCatName === catName || pCatName.includes(catName) || catName.includes(pCatName)))
+      );
+    }).length;
+
     return { 
       ...cat, 
-      image_url: formatImageUrl(cat.image_url),
+      image_url: formatImageUrl(cat.image_url, cat.name),
       product_count: count > 0 ? count : (cat.product_count || 0)
     };
   });
