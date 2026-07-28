@@ -929,7 +929,10 @@ export const getProducts = async (params = {}) => {
     let categoriesList = SEED_CATEGORIES;
     if (isMock) {
       categoriesList = await mockDbService.getCategories();
+    } else {
+      categoriesList = await getDocsAsArray('categories');
     }
+
     const cat = categoriesList.find(c => 
       String(c.id) === rawCat || 
       c.slug.toLowerCase() === rawCat || 
@@ -940,23 +943,37 @@ export const getProducts = async (params = {}) => {
       rawCat.includes(c.name.toLowerCase())
     );
 
-    if (cat) {
-      result = result.filter(p => 
-        String(p.category_id) === String(cat.id) || 
-        (p.category_name && p.category_name.toLowerCase() === cat.name.toLowerCase()) ||
-        (p.category_slug && p.category_slug === cat.slug) ||
-        (p.name && p.name.toLowerCase().includes(rawCat)) ||
-        (p.short_description && p.short_description.toLowerCase().includes(rawCat))
-      );
-    } else {
-      result = result.filter(p => 
-        String(p.category_id) === rawCat || 
-        (p.category_name && p.category_name.toLowerCase().includes(rawCat)) ||
-        (p.category_slug && p.category_slug.includes(rawCat)) ||
-        (p.name && p.name.toLowerCase().includes(rawCat)) ||
-        (p.short_description && p.short_description.toLowerCase().includes(rawCat))
-      );
-    }
+    result = result.filter(p => {
+      const pCatId = String(p.category_id || '').toLowerCase().trim();
+      const pCatName = String(p.category_name || '').toLowerCase().trim();
+      const pCatSlug = String(p.category_slug || '').toLowerCase().trim();
+      const pName = String(p.name || '').toLowerCase();
+      const pDesc = String(p.short_description || '').toLowerCase();
+
+      // 1. Direct ID match
+      if (pCatId && cat && pCatId === String(cat.id).toLowerCase()) return true;
+      if (pCatId && pCatId === rawCat) return true;
+
+      // 2. Slug match (exact or substring)
+      if (pCatSlug && cat && (pCatSlug === cat.slug.toLowerCase() || pCatSlug.includes(cat.slug.toLowerCase()) || cat.slug.toLowerCase().includes(pCatSlug))) return true;
+      if (pCatSlug && (pCatSlug === rawCat || pCatSlug.includes(rawCat) || rawCat.includes(pCatSlug))) return true;
+
+      // 3. Name match (exact or substring - e.g. "Spices" matches "Organic Spices")
+      if (pCatName && cat && (pCatName === cat.name.toLowerCase() || pCatName.includes(cat.name.toLowerCase()) || cat.name.toLowerCase().includes(pCatName))) return true;
+      if (pCatName && (pCatName === rawCat || pCatName.includes(rawCat) || rawCat.includes(pCatName))) return true;
+
+      // 4. Product Name or Short Description match
+      if (pName.includes(rawCat) || pDesc.includes(rawCat)) return true;
+      if (cat && (pName.includes(cat.name.toLowerCase()) || pName.includes(cat.slug.toLowerCase()))) return true;
+
+      // 5. Special keyword mapping (e.g. Spices <-> Masala/Powder/Podi/Spice)
+      if ((rawCat.includes('spice') || (cat && cat.name.toLowerCase().includes('spice'))) && 
+          (pName.includes('masala') || pName.includes('powder') || pName.includes('podi') || pName.includes('spice') || pCatName.includes('spice'))) {
+        return true;
+      }
+
+      return false;
+    });
   }
 
   if (params.q) {
