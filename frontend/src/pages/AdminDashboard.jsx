@@ -158,7 +158,7 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     const cleanMobile = user?.mobile?.replace(/\D/g, '') || '';
-    const isAdmin = user?.email === 'jskapil08@gmail.com' || cleanMobile.endsWith('9345121988') || cleanMobile === '9999999999';
+    const isAdmin = user?.email === 'echoheaven2026@gmail.com' || user?.email === 'jskapil08@gmail.com' || cleanMobile.endsWith('9345121988') || cleanMobile === '9999999999';
     if (isAuthenticated && isAdmin) {
       loadData();
     }
@@ -173,7 +173,7 @@ export default function AdminDashboard() {
   }
 
   const cleanMobile = user?.mobile?.replace(/\D/g, '') || '';
-  const isAdmin = user?.email === 'jskapil08@gmail.com' || cleanMobile.endsWith('9345121988') || cleanMobile === '9999999999';
+  const isAdmin = user?.email === 'echoheaven2026@gmail.com' || user?.email === 'jskapil08@gmail.com' || cleanMobile.endsWith('9345121988') || cleanMobile === '9999999999';
 
   if (!isAuthenticated || !isAdmin) {
     return <Navigate to="/" replace />;

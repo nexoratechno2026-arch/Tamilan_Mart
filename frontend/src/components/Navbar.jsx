@@ -256,7 +256,7 @@ export default function Navbar() {
                         <Link to="/wishlist" className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-primary-50 text-dark/80 hover:text-primary transition-colors text-sm">
                           <FiHeart size={16} /> Wishlist
                         </Link>
-                        {user && (user.email === 'jskapil08@gmail.com' || user.mobile?.replace(/\D/g, '').endsWith('9345121988') || user.mobile === '9999999999') && (
+                        {user && (user.email === 'echoheaven2026@gmail.com' || user.email === 'jskapil08@gmail.com' || user.mobile?.replace(/\D/g, '').endsWith('9345121988') || user.mobile === '9999999999') && (
                           <Link to="/admin" id="navbar-admin-link" className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-primary-50 text-dark/80 hover:text-primary transition-colors text-sm">
                             <FiGrid size={16} /> Admin Panel
                           </Link>
