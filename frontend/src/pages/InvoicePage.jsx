@@ -29,6 +29,7 @@ export default function InvoicePage() {
   const { user }  = useAuth();
 
   const isAdmin = Boolean(user && (
+    user.email === 'homenest082026@gmail.com' ||
     user.email === 'echoheaven2026@gmail.com' ||
     user.email === 'jskapil08@gmail.com' ||
     user.mobile?.replace(/\D/g, '').endsWith('9345121988') ||
