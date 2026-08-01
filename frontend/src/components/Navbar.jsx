@@ -8,11 +8,13 @@ import {
 import { GiSolidLeaf } from 'react-icons/gi';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
+import { useCart } from '../context/CartContext';
 import { searchProducts } from '../services/api';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const { wishlist } = useWishlist();
+  const { cartCount } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -73,6 +75,7 @@ export default function Navbar() {
   const navLinks = [
     { label: 'Home',       to: '/' },
     { label: 'Categories', to: '/products' },
+    { label: 'Cart',       to: '/cart' },
     { label: 'Wishlist',   to: '/wishlist' },
     { label: 'Orders',     to: '/orders' },
   ];
@@ -84,8 +87,8 @@ export default function Navbar() {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 group shrink-0">
             <img 
-              src="/eco heaven logo.png" 
-              alt="Eco Heaven Logo" 
+              src="/Home Nest.png" 
+              alt="Home Nest Logo" 
               className="h-10 md:h-12 w-auto object-contain hover:scale-105 transition-transform duration-300"
               onError={(e) => {
                 // Failback to default icon if image fails to load
@@ -97,7 +100,7 @@ export default function Navbar() {
               <GiSolidLeaf className="text-white text-2xl" />
             </div>
             <div className="hidden sm:block">
-              <span className="block text-base md:text-lg font-bold text-primary leading-tight">Eco Heaven</span>
+              <span className="block text-base md:text-lg font-bold text-primary leading-tight">Home Nest</span>
               <span className="block text-[10px] md:text-xs text-gray-500 leading-tight font-medium">Pure Homemade. Naturally Yours.</span>
             </div>
           </Link>
@@ -150,6 +153,9 @@ export default function Navbar() {
                 {link.label === 'Wishlist' && wishlist.length > 0 && (
                   <span className="ml-1 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5">{wishlist.length}</span>
                 )}
+                {link.label === 'Cart' && cartCount > 0 && (
+                  <span className="ml-1 bg-primary text-white text-xs rounded-full px-1.5 py-0.5">{cartCount}</span>
+                )}
               </Link>
             ))}
           </nav>
@@ -171,7 +177,7 @@ export default function Navbar() {
                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    className="absolute right-0 top-12 w-80 bg-white rounded-2xl shadow-card-hover p-4 border border-gray-100"
+                    className="fixed inset-x-4 top-16 z-50 sm:absolute sm:right-0 sm:top-12 sm:w-80 bg-white rounded-2xl shadow-2xl p-4 border border-gray-100"
                   >
                     <form onSubmit={handleSearch}>
                       <div className="flex gap-2">
@@ -209,6 +215,16 @@ export default function Navbar() {
                 )}
               </AnimatePresence>
             </div>
+
+            {/* Cart icon */}
+            <Link to="/cart" id="navbar-cart" className="relative p-2 rounded-xl hover:bg-primary-50 text-dark/70 hover:text-primary transition-all hidden sm:flex">
+              <FiShoppingCart size={20} />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold animate-bounce">
+                  {cartCount > 9 ? '9+' : cartCount}
+                </span>
+              )}
+            </Link>
 
             {/* Wishlist */}
             <Link to="/wishlist" id="navbar-wishlist" className="relative p-2 rounded-xl hover:bg-primary-50 text-dark/70 hover:text-primary transition-all hidden sm:flex">

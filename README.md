@@ -1,4 +1,4 @@
-# Eco Heaven 🌿
+# Home Nest 🌿
 ## Pure Homemade. Naturally Yours.
 
 A full-stack e-commerce website for homemade natural products built with React.js, Node.js/Express, and MySQL.

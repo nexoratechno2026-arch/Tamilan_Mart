@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  FiHeart, FiShoppingBag, FiTruck, FiRefreshCw, FiStar,
+  FiHeart, FiShoppingBag, FiShoppingCart, FiTruck, FiRefreshCw, FiStar,
   FiChevronLeft, FiChevronRight, FiCheck, FiMinus, FiPlus
 } from 'react-icons/fi';
 import { GiSolidLeaf } from 'react-icons/gi';
@@ -11,6 +11,7 @@ import StarRating from '../components/StarRating';
 import { getProductById, getReviews, addReview, formatImageUrl, getFallbackImage } from '../services/api';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 import toast from 'react-hot-toast';
 
 export default function ProductDetail() {
@@ -18,6 +19,7 @@ export default function ProductDetail() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const { addToCart } = useCart();
 
   const [product,  setProduct]  = useState(null);
   const [reviews,  setReviews]  = useState([]);
@@ -88,7 +90,7 @@ export default function ProductDetail() {
   );
 
   return (
-    <div className="section-padding py-10">
+    <div className="section-padding py-10 pb-24 md:pb-10">
       {/* Product Main */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
         {/* Images */}
@@ -188,6 +190,14 @@ export default function ProductDetail() {
           {/* Actions */}
           <div className="flex gap-3 flex-wrap">
             <button
+              id="detail-addcart-btn"
+              onClick={() => { addToCart(product, qty); }}
+              disabled={product.stock === 0}
+              className="btn-primary flex-1 min-w-[140px] flex items-center justify-center gap-2 sm:py-3.5 py-2.5 text-sm sm:text-base"
+            >
+              <FiShoppingCart size={16} /> Add to Cart
+            </button>
+            <button
               id="detail-buynow-btn"
               onClick={handleBuyNow}
               disabled={product.stock === 0}
@@ -229,7 +239,7 @@ export default function ProductDetail() {
       {/* ===== TABS ===== */}
       <div className="mb-16">
         <div className="flex border-b border-gray-200 overflow-x-auto">
-          {['description', 'ingredients', 'benefits', 'usage', 'reviews'].map(tab => (
+          {['description', 'ingredients', 'usage', 'reviews'].map(tab => (
             <button
               key={tab}
               id={`tab-${tab}`}
@@ -238,7 +248,7 @@ export default function ProductDetail() {
                 activeTab === tab ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-dark'
               }`}
             >
-              {tab === 'benefits' ? 'Health Benefits' : tab === 'usage' ? 'Usage' : tab.charAt(0).toUpperCase() + tab.slice(1)}
+              {tab === 'usage' ? 'Usage' : tab.charAt(0).toUpperCase() + tab.slice(1)}
             </button>
           ))}
         </div>
@@ -249,18 +259,6 @@ export default function ProductDetail() {
             <div>
               <h3 className="font-bold text-dark mb-3">Ingredients</h3>
               <p className="text-gray-600">{product.ingredients}</p>
-            </div>
-          )}
-          {activeTab === 'benefits' && (
-            <div>
-              <h3 className="font-bold text-dark mb-3">Health Benefits</h3>
-              <ul className="space-y-2">
-                {product.health_benefits?.split(',').map((b, i) => (
-                  <li key={i} className="flex items-start gap-2 text-gray-600">
-                    <FiCheck className="text-primary mt-1 shrink-0" size={14} /> {b.trim()}
-                  </li>
-                ))}
-              </ul>
             </div>
           )}
           {activeTab === 'usage' && (
@@ -345,13 +343,38 @@ export default function ProductDetail() {
 
       {/* ===== RELATED PRODUCTS ===== */}
       {product.related?.length > 0 && (
-        <div>
+        <div className="mb-8">
           <h2 className="section-title mb-8">Related Products</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
             {product.related.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
           </div>
         </div>
       )}
+
+      {/* Mobile Sticky Bottom Action Bar */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-gray-100 p-3 z-40 shadow-2xl flex items-center justify-between gap-3">
+        <div>
+          <span className="block text-xs text-gray-500 font-medium">Total Price</span>
+          <span className="text-lg font-extrabold text-primary">₹{(sellingPrice * qty).toFixed(2)}</span>
+        </div>
+        <div className="flex gap-2 flex-1 justify-end max-w-[240px]">
+          <button
+            onClick={() => toggleWishlist(product)}
+            className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all ${
+              isInWishlist(product.id) ? 'bg-red-500 border-red-500 text-white' : 'border-gray-200 text-gray-500'
+            }`}
+          >
+            <FiHeart size={18} fill={isInWishlist(product.id) ? 'currentColor' : 'none'} />
+          </button>
+          <button
+            onClick={handleBuyNow}
+            disabled={product.stock === 0}
+            className="btn-accent flex-1 py-2.5 rounded-xl font-bold flex items-center justify-center gap-1 text-sm shadow-md"
+          >
+            <FiShoppingBag size={16} /> Buy Now
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

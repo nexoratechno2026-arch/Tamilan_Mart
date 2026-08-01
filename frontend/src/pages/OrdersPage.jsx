@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiPackage, FiClock, FiChevronDown, FiChevronUp, FiTruck, FiXCircle, FiTrash2 } from 'react-icons/fi';
 import { getUserOrders, getOrderById, updateOrderStatus, deleteOrder, formatImageUrl, getFallbackImage } from '../services/api';
@@ -22,6 +22,7 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(null);
   const [details,  setDetails]  = useState({});
+  const navigate = useNavigate();
 
   useEffect(() => {
     getUserOrders()
@@ -63,7 +64,7 @@ export default function OrdersPage() {
         const detail = details[orderId] || {};
         const itemsList = detail.items?.map(item => `- ${item.name} (Qty: ${item.quantity})`).join('\n') || '';
         
-        const msg = `Hello Eco Heaven! 🌿
+        const msg = `Hello Home Nest! 🌿
 
 I would like to request a *Replacement* for my order #${orderId} as some items were damaged/incorrect.
 
@@ -272,6 +273,24 @@ Please process my replacement request. Thank you! 🙏`;
                                 </div>
                               ))}
                             </div>
+                            
+                            {/* Summary Breakdown */}
+                            <div className="mt-3 pt-3 border-t border-gray-200/60 space-y-1 text-xs">
+                              <div className="flex justify-between text-gray-500">
+                                <span>Subtotal</span>
+                                <span>₹{(detail.items?.reduce((s, it) => s + (it.quantity * parseFloat(it.price || 0)), 0) || 0).toFixed(2)}</span>
+                              </div>
+                              <div className="flex justify-between text-gray-500">
+                                <span>Delivery Charge</span>
+                                <span className="font-semibold text-amber-700">
+                                  {parseFloat(detail.delivery_charge || 0) > 0 ? `₹${parseFloat(detail.delivery_charge).toFixed(2)}` : 'Charges applicable'}
+                                </span>
+                              </div>
+                              <div className="flex justify-between font-bold text-dark text-sm pt-1 border-t border-gray-200/40">
+                                <span>Total Amount</span>
+                                <span className="text-primary">₹{parseFloat(detail.total_amount || 0).toFixed(2)}</span>
+                              </div>
+                            </div>
                           </div>
                           <div>
                             <h4 className="font-semibold text-dark mb-3">Delivery Address</h4>
@@ -363,6 +382,19 @@ Please process my replacement request. Thank you! 🙏`;
                               className="text-xs bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200 font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shrink-0 self-end"
                             >
                               <FiTruck size={14} /> Request Replacement
+                            </button>
+                          </div>
+                        )}
+
+                        {/* Invoice Button - visible for all non-Cancelled orders */}
+                        {detail.status !== 'Cancelled' && (
+                          <div className="pt-3 flex justify-start">
+                            <button
+                              type="button"
+                              onClick={() => navigate('/invoice', { state: { order: detail } })}
+                              className="text-xs bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5"
+                            >
+                              🧾 View Invoice
                             </button>
                           </div>
                         )}

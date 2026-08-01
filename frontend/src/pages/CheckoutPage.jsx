@@ -5,6 +5,7 @@ import { FaWhatsapp } from 'react-icons/fa';
 import { FiPackage, FiUser, FiMapPin } from 'react-icons/fi';
 import { createOrder, formatImageUrl, getFallbackImage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 import toast from 'react-hot-toast';
 
 const WHATSAPP_NUMBER = '919345121988';
@@ -22,8 +23,12 @@ export default function CheckoutPage() {
   const location = useLocation();
   const navigate  = useNavigate();
   const { user }  = useAuth();
+  const { clearCart } = useCart();
 
-  const { product, quantity: initQty = 1 } = location.state || {};
+  // Support both single product (Buy Now) and cart checkout
+  const { product, quantity: initQty = 1, cartItems: incomingCart } = location.state || {};
+  const isCartCheckout = !!incomingCart && incomingCart.length > 0;
+
   const [qty, setQty] = useState(initQty);
 
   const [form, setForm] = useState({
@@ -43,13 +48,23 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!product) navigate('/products');
-  }, [product, navigate]);
+    if (!product && !isCartCheckout) navigate('/products');
+  }, [product, isCartCheckout, navigate]);
 
-  if (!product) return null;
+  if (!product && !isCartCheckout) return null;
 
-  const sellingPrice = parseFloat(product.selling_price || (product.price - (product.price * (product.discount_percent || 0) / 100)).toFixed(2));
-  const total = (sellingPrice * qty).toFixed(2);
+  // Compute totals
+  const getItemPrice = (p) =>
+    parseFloat(p.selling_price || (p.price - (p.price * (p.discount_percent || 0) / 100)));
+
+  const lineItems = isCartCheckout
+    ? incomingCart
+    : [{ ...product, qty }];
+
+  const sellingPrice = product ? getItemPrice(product) : 0;
+  const total = isCartCheckout
+    ? incomingCart.reduce((s, i) => s + getItemPrice(i) * i.qty, 0).toFixed(2)
+    : (sellingPrice * qty).toFixed(2);
 
   const onChange = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
@@ -61,25 +76,29 @@ export default function CheckoutPage() {
     }
     setLoading(true);
     try {
-      const { data } = await createOrder({
-        ...form,
-        items: [{ product_id: product.id, quantity: qty }]
-      });
+      const orderItems = isCartCheckout
+        ? incomingCart.map(i => ({ product_id: i.id, quantity: i.qty }))
+        : [{ product_id: product.id, quantity: qty }];
+
+      const { data } = await createOrder({ ...form, items: orderItems });
 
       if (data.success) {
         // Build WhatsApp message
         const deliveryAddress = [form.address1, form.address2, form.city, form.district, form.state, form.pincode, form.landmark]
           .filter(Boolean).join(', ');
 
-        const msg = `Hello Eco Heaven! 🌿
+        const itemsList = isCartCheckout
+          ? incomingCart.map(i => `- ${i.name} × ${i.qty}  ₹${(getItemPrice(i) * i.qty).toFixed(2)}`).join('\n')
+          : `- ${product.name} × ${qty}  ₹${total}`;
 
-I would like to order the following product.
+        const msg = `Hello Home Nest! 🌿
 
-*Product Details:*
-Product: ${product.name}
-Quantity: ${qty}
-Price per unit: ₹${sellingPrice}
-Total Amount: ₹${total}
+I would like to place the following order.
+
+*Items Ordered:*
+${itemsList}
+
+*Total Amount: ₹${total}*
 
 *Customer Details:*
 Name: ${form.full_name}
@@ -95,6 +114,7 @@ Please confirm my order. Thank you! 🙏`;
 
         const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
         toast.success('Order placed! Redirecting to WhatsApp... 🚀');
+        if (isCartCheckout) clearCart();
         setTimeout(() => {
           window.open(whatsappUrl, '_blank');
           navigate('/orders');
@@ -215,52 +235,72 @@ Please confirm my order. Thank you! 🙏`;
               <FiPackage className="text-primary" /> Order Summary
             </h2>
 
-            <div className="flex gap-4 mb-6">
-              <img
-                src={formatImageUrl(product.image_url, product.name)}
-                alt={product.name}
-                className="w-20 h-20 rounded-xl object-cover bg-primary-50"
-                onError={e => {
-                  e.target.onerror = null;
-                  e.target.src = getFallbackImage(product.name, 80, 80);
-                }}
-              />
-              <div className="flex-1">
-                <p className="font-semibold text-dark text-sm leading-tight">{product.name}</p>
-                <p className="text-primary font-bold mt-1">₹{sellingPrice}</p>
-                {product.discount_percent > 0 && (
-                  <p className="text-xs text-gray-400 line-through">₹{parseFloat(product.price).toFixed(2)}</p>
-                )}
+            {isCartCheckout ? (
+              /* Cart mode: list all items */
+              <div className="space-y-3 mb-5">
+                {incomingCart.map(item => {
+                  const ip = getItemPrice(item);
+                  return (
+                    <div key={item.id} className="flex gap-3 items-center">
+                      <img
+                        src={formatImageUrl(item.image_url, item.name)}
+                        alt={item.name}
+                        className="w-12 h-12 rounded-xl object-cover bg-primary-50 shrink-0"
+                        onError={e => { e.target.onerror=null; e.target.src=getFallbackImage(item.name,48,48); }}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-dark line-clamp-1">{item.name}</p>
+                        <p className="text-xs text-gray-400">Qty: {item.qty} × ₹{ip.toFixed(2)}</p>
+                      </div>
+                      <p className="font-bold text-primary text-sm whitespace-nowrap">₹{(ip * item.qty).toFixed(2)}</p>
+                    </div>
+                  );
+                })}
               </div>
-            </div>
+            ) : (
+              /* Single-product mode */
+              <div className="flex gap-4 mb-6">
+                <img
+                  src={formatImageUrl(product.image_url, product.name)}
+                  alt={product.name}
+                  className="w-20 h-20 rounded-xl object-cover bg-primary-50"
+                  onError={e => { e.target.onerror=null; e.target.src=getFallbackImage(product.name,80,80); }}
+                />
+                <div className="flex-1">
+                  <p className="font-semibold text-dark text-sm leading-tight">{product.name}</p>
+                  <p className="text-primary font-bold mt-1">₹{sellingPrice}</p>
+                  {product.discount_percent > 0 && (
+                    <p className="text-xs text-gray-400 line-through">₹{parseFloat(product.price).toFixed(2)}</p>
+                  )}
+                </div>
+              </div>
+            )}
 
-            {/* Quantity */}
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-sm font-medium text-dark">Quantity</span>
-              <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden">
-                <button onClick={() => setQty(Math.max(1, qty - 1))} className="w-9 h-9 flex items-center justify-center hover:bg-gray-50" id="co-qty-decrease">−</button>
-                <span id="co-qty-display" className="w-10 text-center font-semibold text-sm">{qty}</span>
-                <button onClick={() => setQty(qty + 1)} className="w-9 h-9 flex items-center justify-center hover:bg-gray-50" id="co-qty-increase">+</button>
+            {/* Quantity (single product only) */}
+            {!isCartCheckout && (
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-sm font-medium text-dark">Quantity</span>
+                <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden">
+                  <button onClick={() => setQty(Math.max(1, qty - 1))} className="w-9 h-9 flex items-center justify-center hover:bg-gray-50" id="co-qty-decrease">−</button>
+                  <span id="co-qty-display" className="w-10 text-center font-semibold text-sm">{qty}</span>
+                  <button onClick={() => setQty(qty + 1)} className="w-9 h-9 flex items-center justify-center hover:bg-gray-50" id="co-qty-increase">+</button>
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="space-y-2 border-t border-gray-100 pt-4">
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Price × {qty}</span>
-                <span className="font-medium">₹{(sellingPrice * qty).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Delivery</span>
-                <span className="text-green-600 font-medium">Free</span>
-              </div>
-              {product.discount_percent > 0 && (
+              {!isCartCheckout && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Savings</span>
-                  <span className="text-green-600 font-medium">₹{((product.price - sellingPrice) * qty).toFixed(2)}</span>
+                  <span className="text-gray-500">Price × {qty}</span>
+                  <span className="font-medium">₹{(sellingPrice * qty).toFixed(2)}</span>
                 </div>
               )}
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-500">Delivery</span>
+                <span className="text-amber-600 font-medium text-xs">Charges applicable</span>
+              </div>
               <div className="flex justify-between font-bold text-lg pt-2 border-t border-gray-100">
-                <span className="text-dark">Total</span>
+                <span className="text-dark">Subtotal</span>
                 <span className="text-primary">₹{total}</span>
               </div>
             </div>

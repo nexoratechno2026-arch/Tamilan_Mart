@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { 
   FiBox, 
@@ -42,6 +42,7 @@ export default function AdminDashboard() {
   const [categories, setCategories] = useState([]);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   // Password gate states
   const [password, setPassword] = useState('');
@@ -52,7 +53,8 @@ export default function AdminDashboard() {
   // Tracking states
   const [expandedOrderId, setExpandedOrderId] = useState(null);
   const [trackingInputs, setTrackingInputs] = useState({
-    proof_image_url: '',
+    transaction_id: '',
+    delivery_charge: '',
     est_delivery_days: '',
     courier_name: '',
     tracking_id: '',
@@ -76,7 +78,8 @@ export default function AdminDashboard() {
     } else {
       setExpandedOrderId(order.id);
       setTrackingInputs({
-        proof_image_url: order.proof_image_url || '',
+        transaction_id: order.transaction_id || order.utr_number || '',
+        delivery_charge: order.delivery_charge !== undefined && order.delivery_charge !== null ? order.delivery_charge : '',
         est_delivery_days: order.est_delivery_days || '',
         courier_name: order.courier_name || '',
         tracking_id: order.tracking_id || '',
@@ -87,11 +90,22 @@ export default function AdminDashboard() {
 
   const handleSaveOrderTracking = async (orderId) => {
     try {
-      const { data } = await updateOrderTracking(orderId, trackingInputs);
+      const order = orders.find(o => o.id === orderId);
+      const itemsSubtotal = (order?.items || []).reduce((s, it) => s + (it.quantity * parseFloat(it.price || 0)), 0) || parseFloat(order?.total_amount || 0);
+      const delCharge = parseFloat(trackingInputs.delivery_charge || 0);
+      const updatedTotal = itemsSubtotal + delCharge;
+
+      const payload = {
+        ...trackingInputs,
+        delivery_charge: delCharge,
+        total_amount: updatedTotal
+      };
+
+      const { data } = await updateOrderTracking(orderId, payload);
       if (data.success) {
-        toast.success('Tracking details updated successfully! 📦');
+        toast.success('Order details & Delivery charges updated! 📦');
         setExpandedOrderId(null);
-        setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...trackingInputs } : o));
+        setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...payload } : o));
       } else {
         toast.error('Failed to update tracking details');
       }
@@ -286,9 +300,35 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleFixProductImages = () => {
+    try {
+      const rawProds = JSON.parse(localStorage.getItem('tm_products') || '[]');
+      const fixedProds = rawProds.map(p => {
+        return {
+          ...p,
+          image_url: formatImageUrl(p.image_url, p.name),
+          image_url_2: p.image_url_2 || formatImageUrl('', p.name),
+          image_url_3: p.image_url_3 || formatImageUrl('', p.name)
+        };
+      });
+      localStorage.setItem('tm_products', JSON.stringify(fixedProds));
+      toast.success('Product pictures successfully updated & matched! 🌿');
+      loadData();
+    } catch {
+      toast.error('Failed to update product images');
+    }
+  };
+
   // Open Product Modal
   const openProdModal = (prod = null) => {
     if (prod) {
+      let img2 = prod.image_url_2 || '';
+      let img3 = prod.image_url_3 || '';
+      if (Array.isArray(prod.images)) {
+        if (!img2 && prod.images[1]) img2 = typeof prod.images[1] === 'string' ? prod.images[1] : prod.images[1]?.image_url || '';
+        if (!img3 && prod.images[2]) img3 = typeof prod.images[2] === 'string' ? prod.images[2] : prod.images[2]?.image_url || '';
+      }
+
       setEditingProd(prod);
       setProdForm({
         name: prod.name || '',
@@ -304,6 +344,8 @@ export default function AdminDashboard() {
         discount_percent: String(prod.discount_percent || '0'),
         stock: String(prod.stock || '100'),
         image_url: prod.image_url || '',
+        image_url_2: img2,
+        image_url_3: img3,
         delivery_info: prod.delivery_info || 'Delivered within 5–7 business days.',
         return_policy: prod.return_policy || 'No returns on opened products.',
         is_featured: prod.is_featured || 0,
@@ -328,6 +370,8 @@ export default function AdminDashboard() {
         discount_percent: '0',
         stock: '100',
         image_url: '',
+        image_url_2: '',
+        image_url_3: '',
         delivery_info: 'Delivered within 5–7 business days.',
         return_policy: 'No returns on opened products.',
         is_featured: 0,
@@ -371,9 +415,17 @@ export default function AdminDashboard() {
     }
 
     const selectedCat = categories.find(c => String(c.id) === String(prodForm.category_id));
+    const mainImg = formatImageUrl(prodForm.image_url, prodForm.name);
+    const img2 = prodForm.image_url_2 ? formatImageUrl(prodForm.image_url_2, prodForm.name) : '';
+    const img3 = prodForm.image_url_3 ? formatImageUrl(prodForm.image_url_3, prodForm.name) : '';
+    const imagesArr = [mainImg, img2, img3].filter(Boolean);
+
     const finalPayload = {
       ...prodForm,
-      image_url: formatImageUrl(prodForm.image_url),
+      image_url: mainImg,
+      image_url_2: img2,
+      image_url_3: img3,
+      images: imagesArr,
       category_name: selectedCat ? selectedCat.name : prodForm.category_name,
       category_slug: selectedCat ? selectedCat.slug : '',
       price: parseFloat(prodForm.price),
@@ -466,7 +518,7 @@ export default function AdminDashboard() {
             <FiShield size={32} />
           </div>
           <h2 className="text-2xl font-black text-dark mb-2">Admin Authorization</h2>
-          <p className="text-gray-500 text-sm mb-6">Please enter the security password to access the Eco Heaven management console.</p>
+          <p className="text-gray-500 text-sm mb-6">Please enter the security password to access the Home Nest management console.</p>
           
           <form onSubmit={handleLogin} className="space-y-4">
             <input 
@@ -499,12 +551,20 @@ export default function AdminDashboard() {
         </div>
         <div className="flex gap-2">
           {activeTab === 'products' && (
-            <button 
-              onClick={() => openProdModal()}
-              className="btn-accent px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 text-sm shadow-sm"
-            >
-              <FiPlus /> Add Product
-            </button>
+            <>
+              <button 
+                onClick={handleFixProductImages}
+                className="btn-secondary px-4 py-2.5 rounded-xl font-bold flex items-center gap-2 text-sm shadow-sm border border-gray-300"
+              >
+                Sync Images 🔄
+              </button>
+              <button 
+                onClick={() => openProdModal()}
+                className="btn-accent px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 text-sm shadow-sm"
+              >
+                <FiPlus /> Add Product
+              </button>
+            </>
           )}
           {activeTab === 'categories' && (
             <button 
@@ -955,7 +1015,7 @@ export default function AdminDashboard() {
                             </td>
                             <td className="px-6 py-4 font-bold text-primary">₹{Math.round(o.total_amount)}</td>
                             <td className="px-6 py-4">
-                              <div className="flex flex-col gap-2 items-start">
+                              <div className="flex flex-col gap-1.5 items-start">
                                 <select
                                   value={o.status}
                                   onChange={(e) => handleStatusChange(o.id, e.target.value)}
@@ -975,25 +1035,34 @@ export default function AdminDashboard() {
                                   <option value="Cancelled">Cancelled</option>
                                   <option value="Replacement Requested">Replacement Requested</option>
                                 </select>
-                                {['Confirmed', 'Packed', 'Shipped'].includes(o.status) && (
+                                {o.status !== 'Cancelled' && (
                                   <button
                                     type="button"
                                     onClick={() => toggleOrderAdminFields(o)}
-                                    className="text-[10px] text-primary hover:underline font-bold transition-all"
+                                    className="text-[10px] text-primary hover:bg-primary-50 px-2 py-1 rounded-lg border border-primary/20 font-bold transition-all"
                                   >
-                                    {isExpanded ? 'Hide Logistics' : 'Edit Logistics / Proof'}
+                                    {isExpanded ? '▲ Hide Details' : '✏️ Edit Charges / Logistics'}
                                   </button>
                                 )}
                               </div>
                             </td>
                             <td className="px-6 py-4 text-center">
-                              <button
-                                onClick={() => handleDeleteOrderAdmin(o.id)}
-                                title="Delete Order"
-                                className="p-2 text-red-500 hover:bg-red-50 rounded-xl transition-all"
-                              >
-                                <FiTrash2 size={16} />
-                              </button>
+                              <div className="flex justify-center items-center gap-2">
+                                <button
+                                  onClick={() => navigate('/invoice', { state: { order: o } })}
+                                  title="View Invoice"
+                                  className="p-2 text-green-600 hover:bg-green-50 rounded-xl transition-all text-xs font-bold"
+                                >
+                                  🧾
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteOrderAdmin(o.id)}
+                                  title="Delete Order"
+                                  className="p-2 text-red-500 hover:bg-red-50 rounded-xl transition-all"
+                                >
+                                  <FiTrash2 size={16} />
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );
@@ -1006,22 +1075,34 @@ export default function AdminDashboard() {
                             <td colSpan="7" className="px-8 py-5">
                               <div className="max-w-md space-y-4 text-left">
                                 <h4 className="font-bold text-dark text-xs uppercase tracking-wider flex items-center gap-1.5 text-primary">
-                                  <FiTruck /> Logistics & Proof Details (Status: {o.status})
+                                  <FiTruck /> Order Charges &amp; Logistics Details (Status: {o.status})
                                 </h4>
                                 
-                                {o.status === 'Confirmed' && (
-                                  <div>
-                                    <label className="block text-[10px] font-bold text-gray-500 mb-1">Invoice / Parcel Confirmation Image URL</label>
-                                    <input
-                                      type="url"
-                                      value={trackingInputs.proof_image_url}
-                                      onChange={e => setTrackingInputs({ ...trackingInputs, proof_image_url: e.target.value })}
-                                      placeholder="https://images.unsplash.com/photo-1626200419199-391ae4be7a41"
-                                      className="input-field py-2 text-xs"
-                                    />
-                                    <p className="text-[10px] text-gray-400 mt-1">Provide an image URL showing the parcel confirmation or printed invoice receipt.</p>
-                                  </div>
-                                )}
+                                <div>
+                                  <label className="block text-[10px] font-bold text-gray-500 mb-1">Delivery Charge (₹)</label>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    value={trackingInputs.delivery_charge}
+                                    onChange={e => setTrackingInputs({ ...trackingInputs, delivery_charge: e.target.value })}
+                                    placeholder="e.g. 60"
+                                    className="input-field py-2 text-xs"
+                                  />
+                                  <p className="text-[10px] text-gray-400 mt-1">Updates grand total &amp; reflects on user order page and invoice.</p>
+                                </div>
+                                
+                                <div>
+                                  <label className="block text-[10px] font-bold text-gray-500 mb-1">Transaction ID / UTR Number</label>
+                                  <input
+                                    type="text"
+                                    value={trackingInputs.transaction_id}
+                                    onChange={e => setTrackingInputs({ ...trackingInputs, transaction_id: e.target.value })}
+                                    placeholder="e.g. UTR9910238491"
+                                    className="input-field py-2 text-xs"
+                                  />
+                                  <p className="text-[10px] text-gray-400 mt-1">Saves Transaction/UTR ID directly onto customer invoice.</p>
+                                </div>
 
                                 {o.status === 'Packed' && (
                                   <div>
@@ -1163,13 +1244,13 @@ export default function AdminDashboard() {
                             <option value="Cancelled">Cancelled</option>
                             <option value="Replacement Requested">Replacement Requested</option>
                           </select>
-                          {['Confirmed', 'Packed', 'Shipped'].includes(o.status) && (
+                          {o.status !== 'Cancelled' && (
                             <button
                               type="button"
                               onClick={() => toggleOrderAdminFields(o)}
-                              className="text-[10px] text-primary hover:underline font-bold transition-all"
+                              className="text-[10px] text-primary hover:bg-primary-50 px-2 py-1 rounded-lg border border-primary/20 font-bold transition-all mt-1"
                             >
-                              {isExpanded ? 'Hide Logistics' : 'Edit Logistics / Proof'}
+                              {isExpanded ? '▲ Hide Details' : '✏️ Edit Charges / Logistics'}
                             </button>
                           )}
                         </div>
@@ -1179,21 +1260,34 @@ export default function AdminDashboard() {
                       {isExpanded && (
                         <div className="mt-2 p-3 bg-gray-50 border border-gray-100 rounded-xl space-y-3 text-left">
                           <h4 className="font-bold text-dark text-xs uppercase tracking-wider flex items-center gap-1.5 text-primary">
-                            <FiTruck /> Logistics / Proof Details
+                            <FiTruck /> Order Charges &amp; Logistics Details
                           </h4>
+
+                          <div>
+                            <label className="block text-[10px] font-bold text-gray-500 mb-1">Delivery Charge (₹)</label>
+                            <input
+                              type="number"
+                              min="0"
+                              step="any"
+                              value={trackingInputs.delivery_charge}
+                              onChange={e => setTrackingInputs({ ...trackingInputs, delivery_charge: e.target.value })}
+                              placeholder="e.g. 60"
+                              className="input-field py-2 text-xs"
+                            />
+                            <p className="text-[10px] text-gray-400 mt-1">Updates grand total &amp; reflects on user order page and invoice.</p>
+                          </div>
                           
-                          {o.status === 'Confirmed' && (
-                            <div>
-                              <label className="block text-[9px] font-bold text-gray-500 mb-1">Invoice / Parcel Image URL</label>
-                              <input
-                                type="url"
-                                value={trackingInputs.proof_image_url}
-                                onChange={e => setTrackingInputs({ ...trackingInputs, proof_image_url: e.target.value })}
-                                placeholder="Image URL"
-                                className="input-field py-1.5 text-xs"
-                              />
-                            </div>
-                          )}
+                          <div>
+                            <label className="block text-[10px] font-bold text-gray-500 mb-1">Transaction ID / UTR Number</label>
+                            <input
+                              type="text"
+                              value={trackingInputs.transaction_id}
+                              onChange={e => setTrackingInputs({ ...trackingInputs, transaction_id: e.target.value })}
+                              placeholder="e.g. UTR9910238491"
+                              className="input-field py-2 text-xs"
+                            />
+                            <p className="text-[10px] text-gray-400 mt-1">Saves Transaction/UTR ID directly onto customer invoice.</p>
+                          </div>
 
                           {o.status === 'Packed' && (
                             <div>
@@ -1355,22 +1449,44 @@ export default function AdminDashboard() {
                       type="text" 
                       value={prodForm.company_name} 
                       onChange={e => setProdForm({ ...prodForm, company_name: e.target.value })}
-                      placeholder="e.g. Eco Heaven"
+                      placeholder="e.g. Home Nest"
                       className="input-field py-2.5" 
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Image URL *</label>
-                  <input 
-                    type="url" 
-                    value={prodForm.image_url} 
-                    onChange={e => setProdForm({ ...prodForm, image_url: e.target.value })}
-                    placeholder="https://images.unsplash.com/..."
-                    className="input-field py-2.5" 
-                    required
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">Main Image URL *</label>
+                    <input 
+                      type="url" 
+                      value={prodForm.image_url} 
+                      onChange={e => setProdForm({ ...prodForm, image_url: e.target.value })}
+                      placeholder="https://images.unsplash.com/..."
+                      className="input-field py-2.5" 
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">Image 2 URL (Optional)</label>
+                    <input 
+                      type="url" 
+                      value={prodForm.image_url_2} 
+                      onChange={e => setProdForm({ ...prodForm, image_url_2: e.target.value })}
+                      placeholder="2nd product picture URL"
+                      className="input-field py-2.5" 
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">Image 3 URL (Optional)</label>
+                    <input 
+                      type="url" 
+                      value={prodForm.image_url_3} 
+                      onChange={e => setProdForm({ ...prodForm, image_url_3: e.target.value })}
+                      placeholder="3rd product picture URL"
+                      className="input-field py-2.5" 
+                    />
+                  </div>
                 </div>
 
                 <div>

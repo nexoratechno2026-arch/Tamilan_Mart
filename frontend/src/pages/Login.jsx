@@ -67,7 +67,7 @@ export default function Login() {
               </div>
             </Link>
             <h1 className="text-2xl font-bold text-dark">Welcome Back!</h1>
-            <p className="text-gray-500 mt-1">Sign in to your Eco Heaven account</p>
+            <p className="text-gray-500 mt-1">Sign in to your Home Nest account</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">

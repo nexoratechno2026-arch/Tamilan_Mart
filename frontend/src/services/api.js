@@ -31,42 +31,43 @@ import {
 } from 'firebase/firestore';
 
 // ==========================================
-// SEED DATA FOR ECO HEAVEN
+// SEED DATA FOR HOME NEST
 // ==========================================
 
 const SEED_CATEGORIES = [
-  { id: 1, name: 'Homemade Pickles', slug: 'homemade-pickles', description: 'Traditional South Indian pickles made with natural ingredients.', image_url: 'https://images.unsplash.com/photo-1626200419199-391ae4be7a41?w=400', product_count: 3 },
-  { id: 2, name: 'Cold Pressed Oils', slug: 'cold-pressed-oils', description: 'Pure cold pressed oils retaining natural nutrients.', image_url: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400', product_count: 3 },
-  { id: 3, name: 'Natural Honey', slug: 'natural-honey', description: 'Raw, unprocessed honey sourced from local bee farms.', image_url: 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?w=400', product_count: 4 },
-  { id: 4, name: 'Organic Turmeric', slug: 'organic-turmeric', description: 'Pure organic turmeric with high curcumin content.', image_url: 'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=400', product_count: 1 },
-  { id: 5, name: 'Palm Jaggery', slug: 'palm-jaggery', description: 'Naturally sweet palm jaggery, unrefined and chemical-free.', image_url: 'https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=400', product_count: 1 },
-  { id: 6, name: 'Herbal Powders', slug: 'herbal-powders', description: 'Authentic herbal powders for health and wellness.', image_url: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400', product_count: 1 },
-  { id: 7, name: 'Handmade Soaps', slug: 'handmade-soaps', description: 'Natural handmade soaps with herbal extracts.', image_url: 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?w=400', product_count: 3 },
-  { id: 8, name: 'Herbal Hair Oil', slug: 'herbal-hair-oil', description: 'Traditional herbal hair oils for strong and healthy hair.', image_url: 'https://images.unsplash.com/photo-1556909172-54557c7e4fb7?w=400', product_count: 1 },
-  { id: 9, name: 'Millet Products', slug: 'millet-products', description: 'Nutritious millet-based foods and snacks.', image_url: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400', product_count: 1 },
-  { id: 10, name: 'Traditional Snacks', slug: 'traditional-snacks', description: 'Authentic South Indian traditional snacks.', image_url: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400', product_count: 2 },
-  { id: 11, name: 'Organic Spices', slug: 'organic-spices', description: 'Pure organic spices sourced directly from farms.', image_url: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400', product_count: 2 }
+  { id: 1, name: 'Face Wash', slug: 'face-wash', description: 'Natural herbal face wash products.', image_url: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400', product_count: 1 },
+  { id: 2, name: 'Hair Wash Powder', slug: 'hair-wash-powder', description: 'Traditional hair wash powder made from herbal extracts.', image_url: 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=400', product_count: 1 },
+  { id: 3, name: 'Health Mix', slug: 'health-mix', description: 'Nutritious health mix powders for daily energy.', image_url: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400', product_count: 2 },
+  { id: 4, name: 'Homemade Snacks', slug: 'homemade-snacks', description: 'Authentic traditional homemade snacks.', image_url: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400', product_count: 1 },
+  { id: 5, name: 'Honey', slug: 'honey', description: 'Raw, unprocessed honey sourced from local bee farms.', image_url: 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?w=400', product_count: 1 },
+  { id: 6, name: 'Ready-to-Cook', slug: 'ready-to-cook', description: 'Convenient traditional ready-to-cook mixes.', image_url: 'https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=400', product_count: 1 },
+  { id: 7, name: 'Shampoo', slug: 'shampoo', description: 'Herbal natural shampoos for hair care.', image_url: 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=400', product_count: 1 },
+  { id: 8, name: 'Soap', slug: 'soap', description: 'Natural handmade soaps with herbal extracts.', image_url: 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?w=400', product_count: 3 },
+  { id: 9, name: 'Spices', slug: 'spices', description: 'Pure organic spices sourced directly from farms.', image_url: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400', product_count: 4 },
+  { id: 10, name: 'Tooth Brush', slug: 'tooth-brush', description: 'Eco-friendly neem and bamboo toothbrushes.', image_url: 'https://images.unsplash.com/photo-1607613009820-a29f7bb81c04?w=400', product_count: 1 }
 ];
 
 const SEED_PRODUCTS = [
   {
     id: 1,
-    category_id: 3,
-    category_name: 'Natural Honey',
+    category_id: 5,
+    category_name: 'Honey',
     name: 'Raw Forest Honey',
     slug: 'raw-forest-honey',
     short_description: 'Pure unprocessed raw honey collected from forest beehives.',
-    description: 'Our Raw Forest Honey is collected directly from pristine forest beehives located in the hills of Tamil Nadu. It is completely unheated, unfiltered, and free from any additives or preservatives.',
+    description: 'Our Raw Forest Honey is collected directly from pristine forest beehives located in the hills of Tamil Nadu.',
     ingredients: 'Pure wild honey (100%)',
-    health_benefits: 'Boosts immunity, rich in antioxidants, natural energy source, soothes throat, aids digestion.',
+    health_benefits: 'Boosts immunity, rich in antioxidants, natural energy source.',
     usage_instructions: 'Consume 1–2 teaspoons daily on empty stomach or mix with warm water.',
     weight: '500g',
     price: 420.00,
     discount_percent: 10,
     stock: 80,
-    image_url: 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?w=600',
-    delivery_info: 'Delivered within 5–7 business days. Delivery only in Tamil Nadu.',
-    return_policy: 'No returns for opened products. Damaged goods replaced.',
+    image_url: 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=600&q=80',
+    image_url_2: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=600&q=80',
+    image_url_3: 'https://images.unsplash.com/photo-1471943311424-646960669fbc?auto=format&fit=crop&w=600&q=80',
+    delivery_info: 'Delivered within 5–7 business days.',
+    return_policy: 'No returns for opened products.',
     is_featured: 1,
     is_bestseller: 1,
     is_new_arrival: 0,
@@ -76,20 +77,126 @@ const SEED_PRODUCTS = [
   },
   {
     id: 2,
-    category_id: 1,
-    category_name: 'Homemade Pickles',
+    category_id: 8,
+    category_name: 'Soap',
+    name: 'Red Wine Soap',
+    slug: 'red-wine-soap',
+    short_description: 'Luxury artisanal soap infused with real red wine antioxidants.',
+    description: 'Nourishing handcrafted bar soap made with red wine extract and natural coconut oil base for glowing skin.',
+    ingredients: 'Red wine extract, coconut oil, shea butter, essential oils.',
+    health_benefits: 'Rich in antioxidants, rejuvenates skin, deeply moisturising.',
+    usage_instructions: 'Lather gently on face and body daily.',
+    weight: '100g',
+    price: 120.00,
+    discount_percent: 33,
+    stock: 50,
+    image_url: 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?auto=format&fit=crop&w=600&q=80',
+    image_url_2: 'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?auto=format&fit=crop&w=600&q=80',
+    image_url_3: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80',
+    delivery_info: 'Delivered in eco-friendly packaging.',
+    return_policy: 'Non-returnable.',
+    is_featured: 1,
+    is_bestseller: 1,
+    is_new_arrival: 1,
+    is_trending: 1,
+    avg_rating: 4.5,
+    review_count: 15
+  },
+  {
+    id: 3,
+    category_id: 9,
+    category_name: 'Spices',
+    name: 'Murungai Keerai Podi',
+    slug: 'murungai-keerai-podi',
+    short_description: 'Nutritious drumstick leaf rice powder prepared with authentic spices.',
+    description: 'Traditional drumstick (moringa) leaf podi prepared using sun-dried organic moringa leaves and roasted lentils.',
+    ingredients: 'Organic drumstick leaves, urad dal, chana dal, red chilli, garlic, salt, asafoetida.',
+    health_benefits: 'Rich in iron, calcium, and vitamins. Boosts hemoglobin.',
+    usage_instructions: 'Mix 1 tbsp with hot steamed rice and sesame oil or ghee.',
+    weight: '100g',
+    price: 60.00,
+    discount_percent: 0,
+    stock: 100,
+    image_url: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80',
+    image_url_2: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80',
+    delivery_info: 'Delivered in airtight ziplock pack.',
+    return_policy: 'Food product, non-returnable.',
+    is_featured: 0,
+    is_bestseller: 0,
+    is_new_arrival: 1,
+    is_trending: 1,
+    avg_rating: 4.7,
+    review_count: 12
+  },
+  {
+    id: 4,
+    category_id: 9,
+    category_name: 'Spices',
+    name: 'Karuveppilai Powder (Curry Leaf Podi)',
+    slug: 'karuveppilai-powder',
+    short_description: 'Aromatic curry leaf rice powder made with roasted spices.',
+    description: 'Made from fresh farm curry leaves stone-ground with lentils and spices. Excellent for hair health and digestion.',
+    ingredients: 'Curry leaves, urad dal, pepper, cumin, tamarind, red chilli, salt.',
+    health_benefits: 'Improves digestion, promotes hair health, prevents premature greying.',
+    usage_instructions: 'Mix with rice and ghee, or use as side dish for idli and dosa.',
+    weight: '100g',
+    price: 60.00,
+    discount_percent: 0,
+    stock: 120,
+    image_url: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80',
+    image_url_2: 'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=600&q=80',
+    delivery_info: 'Delivered in moisture-proof pouch.',
+    return_policy: 'Non-returnable.',
+    is_featured: 0,
+    is_bestseller: 0,
+    is_new_arrival: 1,
+    is_trending: 1,
+    avg_rating: 4.8,
+    review_count: 18
+  },
+  {
+    id: 5,
+    category_id: 9,
+    category_name: 'Spices',
+    name: 'Paruppu Podi (பருப்பு பொடி)',
+    slug: 'paruppu-podi',
+    short_description: 'Traditional roasted lentil rice mix podi for hot rice.',
+    description: 'Golden roasted lentil spice mix prepared according to grandmother\'s authentic Tamil recipe.',
+    ingredients: 'Toor dal, chana dal, roasted gram, garlic, red chilli, pepper, salt, asafoetida.',
+    health_benefits: 'High protein content, easy to digest, traditional comfort food.',
+    usage_instructions: 'Serve with hot steamed rice and generous ghee.',
+    weight: '100g',
+    price: 60.00,
+    discount_percent: 0,
+    stock: 150,
+    image_url: 'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=600&q=80',
+    image_url_2: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80',
+    delivery_info: 'Delivered in airtight pack.',
+    return_policy: 'Non-returnable.',
+    is_featured: 1,
+    is_bestseller: 1,
+    is_new_arrival: 1,
+    is_trending: 1,
+    avg_rating: 4.9,
+    review_count: 22
+  },
+  {
+    id: 6,
+    category_id: 4,
+    category_name: 'Homemade Snacks',
     name: 'Homemade Mango Pickle',
     slug: 'homemade-mango-pickle',
     short_description: 'Traditional spicy raw mango pickle prepared with gingelly oil.',
     description: 'Prepared using traditional recipes passed down through generations. Sourced from organic fresh green mangoes and matured under the sun.',
     ingredients: 'Raw mango, gingelly oil, chilli powder, fenugreek, mustard, salt, asafoetida.',
-    health_benefits: 'Rich in Vitamin C, aids digestion, natural probiotic benefits.',
+    health_benefits: 'Rich in Vitamin C, aids digestion.',
     usage_instructions: 'Best served with rice, curd rice, or roti.',
     weight: '250g',
     price: 180.00,
     discount_percent: 15,
     stock: 120,
-    image_url: 'https://images.unsplash.com/photo-1626200419199-391ae4be7a41?w=600',
+    image_url: 'https://images.unsplash.com/photo-1626200419199-391ae4be7a41?auto=format&fit=crop&w=600&q=80',
+    image_url_2: 'https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?auto=format&fit=crop&w=600&q=80',
     delivery_info: 'Delivered in airtight jar.',
     return_policy: 'No returns on food items.',
     is_featured: 1,
@@ -100,79 +207,108 @@ const SEED_PRODUCTS = [
     review_count: 28
   },
   {
-    id: 3,
+    id: 7,
     category_id: 2,
-    category_name: 'Cold Pressed Oils',
-    name: 'Cold Pressed Groundnut Oil',
-    slug: 'cold-pressed-groundnut-oil',
-    short_description: 'Wood-pressed pure groundnut oil with natural aroma and taste.',
-    description: 'Extracted using traditional wooden churn (chekku) without heat or chemicals, preserving original nutrients and vitamins.',
-    ingredients: 'Pure groundnuts (100%)',
-    health_benefits: 'Rich in Vitamin E, heart-healthy monounsaturated fats.',
-    usage_instructions: 'Ideal for cooking, deep frying, and seasoning.',
-    weight: '1 Litre',
-    price: 350.00,
-    discount_percent: 5,
-    stock: 90,
-    image_url: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600',
-    delivery_info: 'Delivered in leakage-proof bottle.',
-    return_policy: 'Replacement if damaged on transit.',
-    is_featured: 1,
-    is_bestseller: 1,
-    is_new_arrival: 0,
-    is_trending: 0,
-    avg_rating: 4.6,
-    review_count: 19
-  },
-  {
-    id: 4,
-    category_id: 4,
-    category_name: 'Organic Turmeric',
-    name: 'Organic Turmeric Powder',
-    slug: 'organic-turmeric-powder',
-    short_description: 'High curcumin turmeric powder from certified organic farms.',
-    description: 'Sourced from organic fields in Salem, Tamil Nadu. Sun-dried and stone ground to keep maximum curcumin content and antiseptic value.',
-    ingredients: 'Pure organic turmeric (100%)',
-    health_benefits: 'Powerful anti-inflammatory, antioxidant-rich, boosts immunity.',
-    usage_instructions: 'Add 1/2 tsp to warm milk or use in cooking.',
-    weight: '200g',
-    price: 120.00,
-    discount_percent: 0,
-    stock: 200,
-    image_url: 'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=600',
-    delivery_info: 'Delivered in ziplock pouch.',
-    return_policy: 'Non-returnable.',
+    category_name: 'Hair Wash Powder',
+    name: 'Amla & Brahmi Hair Powder',
+    slug: 'amla-brahmi-hair-powder',
+    short_description: 'Herbal hair wash powder with amla, brahmi, and shikakai.',
+    description: 'Traditional hair care blend of natural herbs sun-dried and stone-ground.',
+    ingredients: 'Amla, Brahmi, Shikakai, Reetha, Hibiscus, Fenugreek.',
+    health_benefits: 'Reduces hair fall, controls dandruff, natural hair conditioner.',
+    usage_instructions: 'Mix with water to make a paste, apply on scalp, rinse after 15 mins.',
+    weight: '100g',
+    price: 95.00,
+    discount_percent: 10,
+    stock: 180,
+    image_url: 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=600&q=80',
+    image_url_2: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80',
+    delivery_info: 'Delivered in paper pack.',
+    return_policy: 'No returns on personal care.',
     is_featured: 0,
     is_bestseller: 0,
     is_new_arrival: 1,
-    is_trending: 1,
-    avg_rating: 4.9,
-    review_count: 32
+    is_trending: 0,
+    avg_rating: 4.4,
+    review_count: 9
   },
   {
-    id: 5,
-    category_id: 5,
-    category_name: 'Palm Jaggery',
-    name: 'Authentic Palm Jaggery',
-    slug: 'authentic-palm-jaggery',
-    short_description: 'Natural unrefined palm jaggery, chemical-free and traditionally made.',
-    description: 'Prepared from organic palmyra tree sap in southern Tamil Nadu. A minerals-rich healthy replacement for white sugar.',
-    ingredients: 'Pure palm sap (100%)',
-    health_benefits: 'Rich in iron, aids digestion, detoxifies liver.',
-    usage_instructions: 'Substitute for white sugar in coffee, tea, and sweets.',
-    weight: '500g',
-    price: 160.00,
+    id: 8,
+    category_id: 8,
+    category_name: 'Soap',
+    name: 'Neem & Turmeric Soap',
+    slug: 'neem-turmeric-soap',
+    short_description: 'Handcrafted soap with neem, turmeric, and coconut oil base.',
+    description: 'Traditional cold-process herbal soap. Gentle on skin, natural antibacterial protection for face and body.',
+    ingredients: 'Neem extract, turmeric powder, coconut oil, saponified base.',
+    health_benefits: 'Combats acne, antibacterial protection, evens skin tone.',
+    usage_instructions: 'Lather and rinse. Suitable for daily skin wash.',
+    weight: '100g',
+    price: 80.00,
     discount_percent: 0,
-    stock: 150,
-    image_url: 'https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=600',
-    delivery_info: 'Delivered fresh within 5 days.',
-    return_policy: 'Food product, non-returnable.',
+    stock: 250,
+    image_url: 'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?auto=format&fit=crop&w=600&q=80',
+    image_url_2: 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?auto=format&fit=crop&w=600&q=80',
+    delivery_info: 'Delivered in biodegradable wrapper.',
+    return_policy: 'Non-returnable.',
     is_featured: 0,
     is_bestseller: 1,
+    is_new_arrival: 1,
+    is_trending: 1,
+    avg_rating: 4.7,
+    review_count: 52
+  },
+  {
+    id: 9,
+    category_id: 3,
+    category_name: 'Health Mix',
+    name: 'Multigrain Sathu Maavu (Health Mix)',
+    slug: 'sathu-maavu-health-mix',
+    short_description: 'Traditional 14-grain energy health mix powder.',
+    description: 'Wholesome traditional health drink mix made from sprouted millets, pulses, and nuts.',
+    ingredients: 'Ragi, bajra, kodo millet, almonds, cashews, cardamom, green gram.',
+    health_benefits: 'High protein, calcium, energy booster for kids and adults.',
+    usage_instructions: 'Mix 2 tbsp with water or milk, boil for 5 mins, serve warm.',
+    weight: '500g',
+    price: 220.00,
+    discount_percent: 5,
+    stock: 100,
+    image_url: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80',
+    image_url_2: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80',
+    delivery_info: 'Packed fresh in airtight pouch.',
+    return_policy: 'Non-returnable.',
+    is_featured: 1,
+    is_bestseller: 1,
     is_new_arrival: 0,
+    is_trending: 1,
+    avg_rating: 4.9,
+    review_count: 38
+  },
+  {
+    id: 10,
+    category_id: 10,
+    category_name: 'Tooth Brush',
+    name: 'Eco Neem & Bamboo Toothbrush (Pack of 2)',
+    slug: 'bamboo-toothbrush',
+    short_description: '100% biodegradable natural neem wood and bamboo toothbrush.',
+    description: 'Sustainably sourced bamboo toothbrush with soft BPA-free charcoal bristles.',
+    ingredients: 'Bamboo handle, charcoal infused bristles.',
+    health_benefits: 'Eco-friendly, gentle on gums, natural antibacterial neem handle.',
+    usage_instructions: 'Brush twice daily. Replace every 3 months.',
+    weight: '50g',
+    price: 99.00,
+    discount_percent: 10,
+    stock: 200,
+    image_url: 'https://images.unsplash.com/photo-1607613009820-a29f7bb81c04?auto=format&fit=crop&w=600&q=80',
+    image_url_2: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80',
+    delivery_info: 'Delivered in plastic-free packaging.',
+    return_policy: 'Non-returnable hygiene product.',
+    is_featured: 0,
+    is_bestseller: 1,
+    is_new_arrival: 1,
     is_trending: 0,
-    avg_rating: 4.8,
-    review_count: 14
+    avg_rating: 4.6,
+    review_count: 24
   },
   {
     id: 6,
@@ -807,66 +943,72 @@ export const changePassword = async (data) => {
   }
 };
 
-// Smart Keyword-based Image Provider for Products when image_url is missing
-export const getSmartProductImage = (name = 'Product') => {
-  const lower = String(name || '').toLowerCase();
-  
-  if (lower.includes('red wine')) {
-    return 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?auto=format&fit=crop&w=600&q=80';
-  }
-  if (lower.includes('goat milk') || lower.includes('milk soap')) {
-    return 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80';
-  }
-  if (lower.includes('kuppaimeni') || lower.includes('neem') || lower.includes('soap')) {
-    return 'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?auto=format&fit=crop&w=600&q=80';
-  }
-  if (lower.includes('hair pack') || lower.includes('hair powder') || lower.includes('herbal hair') || lower.includes('amla')) {
-    return 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80';
-  }
-  if (lower.includes('hair oil') || lower.includes('oil')) {
-    return 'https://images.unsplash.com/photo-1608248597263-00079e96147a?auto=format&fit=crop&w=600&q=80';
-  }
-  if (lower.includes('honey')) {
-    return 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=600&q=80';
-  }
-  if (lower.includes('pickle') || lower.includes('mango')) {
-    return 'https://images.unsplash.com/photo-1626200419199-391ae4be7a41?auto=format&fit=crop&w=600&q=80';
-  }
-  if (lower.includes('turmeric')) {
-    return 'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=600&q=80';
-  }
-  if (lower.includes('jaggery') || lower.includes('palm')) {
-    return 'https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?auto=format&fit=crop&w=600&q=80';
-  }
-  if (lower.includes('halwa') || lower.includes('sweet')) {
-    return 'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=600&q=80';
-  }
-  if (lower.includes('snack') || lower.includes('murukku') || lower.includes('cookie')) {
-    return 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=600&q=80';
-  }
-  if (lower.includes('spice') || lower.includes('masala') || lower.includes('sambar')) {
-    return 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80';
-  }
+// Custom Goat Milk Soap Hero Banner Artwork Generator
+export const createGoatMilkBannerSvg = () => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+    <defs>
+      <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FBF7F0"/>
+        <stop offset="50%" stop-color="#F3EAD8"/>
+        <stop offset="100%" stop-color="#E2D1B3"/>
+      </linearGradient>
+      <linearGradient id="soapGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFDF9"/>
+        <stop offset="100%" stop-color="#E8DCB8"/>
+      </linearGradient>
+      <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#52B788"/>
+        <stop offset="100%" stop-color="#2D6A4F"/>
+      </linearGradient>
+    </defs>
+    
+    <rect width="600" height="600" rx="300" fill="url(#bgGrad)"/>
+    <circle cx="300" cy="300" r="280" stroke="#FFFFFF" stroke-width="8" opacity="0.6" fill="none"/>
+    
+    <circle cx="150" cy="180" r="35" fill="#FFFFFF" opacity="0.8"/>
+    <circle cx="450" cy="160" r="45" fill="#FFFFFF" opacity="0.7"/>
+    <path d="M 120 400 C 200 350, 400 350, 480 400 C 400 480, 200 480, 120 400 Z" fill="#FFFFFF" opacity="0.5"/>
 
-  return 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?auto=format&fit=crop&w=600&q=80';
-};
+    <rect x="180" y="210" width="240" height="150" rx="24" fill="url(#soapGrad)" stroke="#D4C5A0" stroke-width="4" transform="rotate(-6 300 285)"/>
+    <rect x="195" y="225" width="210" height="120" rx="16" fill="none" stroke="#FAF4E6" stroke-width="3" stroke-dasharray="8 6" transform="rotate(-6 300 285)"/>
 
-// SVG Image Fallback Generator (100% reliable local rendering, no third party dependency)
-export const getFallbackImage = (name = 'Product', width = 400, height = 400) => {
-  const cleanText = String(name || 'Product').slice(0, 20);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-    <rect width="100%" height="100%" fill="#F0FAF4"/>
-    <rect x="5%" y="5%" width="90%" height="90%" rx="16" fill="#E2F4E9"/>
-    <path d="M ${width*0.3} ${height*0.38} Q ${width*0.5} ${height*0.18} ${width*0.7} ${height*0.38} Q ${width*0.8} ${height*0.58} ${width*0.5} ${height*0.78} Q ${width*0.2} ${height*0.58} ${width*0.3} ${height*0.38}" fill="#2D6A4F" opacity="0.2"/>
-    <text x="50%" y="46%" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="${Math.max(14, Math.floor(width/16))}px" fill="#2D6A4F" text-anchor="middle" dominant-baseline="middle">🌿 Tamilan Mart</text>
-    <text x="50%" y="60%" font-family="system-ui, -apple-system, sans-serif" font-weight="600" font-size="${Math.max(12, Math.floor(width/22))}px" fill="#40916C" text-anchor="middle" dominant-baseline="middle">${cleanText}</text>
+    <text x="300" y="275" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="22" fill="#5C4D32" text-anchor="middle" letter-spacing="2" transform="rotate(-6 300 285)">HOME NEST</text>
+    <text x="300" y="305" font-family="'Plus Jakarta Sans', sans-serif" font-weight="600" font-size="14" fill="#8C7752" text-anchor="middle" letter-spacing="1" transform="rotate(-6 300 285)">PURE GOAT MILK</text>
+
+    <path d="M 140 260 C 100 200, 160 140, 220 180 C 180 240, 140 260, 140 260 Z" fill="url(#leafGrad)"/>
+    <path d="M 440 320 C 500 260, 480 180, 400 220 C 420 280, 440 320, 440 320 Z" fill="url(#leafGrad)"/>
+
+    <circle cx="410" cy="360" r="55" fill="#2D6A4F" stroke="#FFFFFF" stroke-width="4"/>
+    <circle cx="410" cy="360" r="48" fill="none" stroke="#D8F3DC" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="410" y="352" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="13" fill="#FFFFFF" text-anchor="middle">100% PURE</text>
+    <text x="410" y="370" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700" font-size="11" fill="#D8F3DC" text-anchor="middle">GOAT MILK</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 };
 
-// Google Drive & Image URL Formatter
+// Original Picture Handler for Products
+export const getSmartProductImage = (name = 'Product') => {
+  const lower = String(name || '').toLowerCase();
+  if (lower.includes('goat') || lower.includes('milk')) {
+    return createGoatMilkBannerSvg();
+  }
+  return '/Home Nest.png';
+};
+
+export const getFallbackImage = (name = 'Product') => {
+  return getSmartProductImage(name);
+};
+
+// Google Drive & Image URL Formatter (Preserves original user-given URLs)
 export const formatImageUrl = (url, fallbackName = 'Product') => {
-  if (!url || typeof url !== 'string' || url.trim() === '') {
+  if (
+    !url || 
+    typeof url !== 'string' || 
+    url.trim() === '' || 
+    url === 'undefined' || 
+    url === 'null' || 
+    url.startsWith('data:image/svg')
+  ) {
     return getSmartProductImage(fallbackName);
   }
   const trimmed = url.trim();
@@ -921,7 +1063,7 @@ export const getProducts = async (params = {}) => {
   // Filter & Sort in JavaScript for high fidelity + index safety
   let result = products.map(p => ({
     ...p,
-    image_url: formatImageUrl(p.image_url)
+    image_url: formatImageUrl(p.image_url, p.name)
   }));
 
   if (params.category) {

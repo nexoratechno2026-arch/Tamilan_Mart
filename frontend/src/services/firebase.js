@@ -74,6 +74,29 @@ const setLocalData = (key, data) => {
   localStorage.setItem(key, JSON.stringify(data));
 };
 
+const getSmartProductImage = (name = 'Product') => {
+  const lower = String(name || '').toLowerCase();
+  if (lower.includes('soap') || lower.includes('wine') || lower.includes('wash') || lower.includes('milk')) {
+    return 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('podi') || lower.includes('keerai') || lower.includes('karuveppilai') || lower.includes('murungai') || lower.includes('paruppu') || lower.includes('powder') || lower.includes('spice') || lower.includes('masala')) {
+    return 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('honey')) {
+    return 'https://images.unsplash.com/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('pickle') || lower.includes('mango')) {
+    return 'https://images.unsplash.com/photo-1626200419199-391ae4be7a41?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('oil')) {
+    return 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80';
+  }
+  if (lower.includes('snack') || lower.includes('murukku')) {
+    return 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=600&q=80';
+  }
+  return 'https://images.unsplash.com/photo-1607006344380-b6775a0824a7?auto=format&fit=crop&w=600&q=80';
+};
+
 let cachedSeedCategories = [];
 let cachedSeedProducts = [];
 
@@ -227,10 +250,17 @@ export const mockDbService = {
 
   async getProducts() {
     let prods = getLocalData('tm_products');
-    if ((!prods || prods.length === 0) && cachedSeedProducts.length > 0) {
+    if (!prods || prods.length < cachedSeedProducts.length) {
       prods = cachedSeedProducts;
-      setLocalData('tm_products', prods);
     }
+    prods = prods.map(p => {
+      let mainImg = p.image_url;
+      if (!mainImg || mainImg.startsWith('data:image/svg') || mainImg === 'undefined' || mainImg === 'null') {
+        mainImg = '/Home Nest.png';
+      }
+      return { ...p, image_url: mainImg, image_url_2: p.image_url_2 || '', image_url_3: p.image_url_3 || '' };
+    });
+    setLocalData('tm_products', prods);
     return prods || [];
   },
 

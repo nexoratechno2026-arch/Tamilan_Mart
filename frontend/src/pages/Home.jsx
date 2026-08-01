@@ -38,40 +38,13 @@ const WHY_CHOOSE = [
 
 const STATIC_FALLBACK_SLIDES = [
   {
-    title: "Pure Raw Forest Honey",
-    highlight: "Freshly Harvested",
-    description: "100% unheated, unfiltered wild honey collected from pristine forest beehives in the hills of Tamil Nadu.",
-    image: "https://images.unsplash.com/photo-1587049352851-8d4e89133924?w=800",
-    link: "/category/natural-honey",
-    tag: "100% Pure • 10% OFF",
-    cta: "Shop Honey"
-  },
-  {
-    title: "Traditional Homemade Pickles",
-    highlight: "Grandma's Secret Recipe",
-    description: "Sun-matured raw mango and garlic pickles prepared with wood-pressed pure gingelly oil and aromatic spices.",
-    image: "https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=800",
-    link: "/category/homemade-pickles",
-    tag: "Wood-Pressed Oil • 100% Preservative-Free",
-    cta: "Explore Pickles"
-  },
-  {
-    title: "Wood Pressed Healthy Oils",
-    highlight: "Pure Nutrient Extracts",
-    description: "Cold-pressed wood-churned (chekku) groundnut, coconut, and sesame oils retaining raw nutritional goodness.",
-    image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=800",
-    link: "/category/cold-pressed-oils",
-    tag: "Heart Healthy • Fresh Sun-Dried Seeds",
-    cta: "Browse Oils"
-  },
-  {
-    title: "Organic Salem Turmeric",
-    highlight: "High Curcumin Content",
-    description: "Sun-dried and stone-ground organic turmeric powder with maximum natural healing and antiseptic properties.",
-    image: "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=800",
-    link: "/category/organic-turmeric",
-    tag: "100% Organic • Farm Direct",
-    cta: "Shop Turmeric"
+    title: "Pure Homemade Products",
+    highlight: "Naturally Yours",
+    description: "100% pure, traditional homemade products collected directly from authentic makers in Tamil Nadu.",
+    image: "/Home Nest.png",
+    link: "/products",
+    tag: "100% Pure • Traditional",
+    cta: "Shop Now"
   }
 ];
 
@@ -126,7 +99,7 @@ export default function Home() {
       image: formatImageUrl(p.image_url),
       link: `/product/${p.id}`,
       tag: p.discount_percent > 0 ? `Special Deal • ${p.discount_percent}% OFF` : '100% Authentic Product',
-      cta: `Buy Now — ₹${sellingPrice}`
+      cta: 'Buy Now'
     };
   });
 
@@ -174,7 +147,7 @@ export default function Home() {
     <div className="bg-[#F8FFF4] min-h-screen">
       
       {/* ===== HERO CAROUSEL BANNER ===== */}
-      <section className="relative overflow-hidden h-[60vh] md:h-[70vh] bg-hero-gradient flex items-center">
+      <section className="relative overflow-hidden bg-hero-gradient py-8 lg:py-0 min-h-[540px] lg:h-[70vh] flex items-center">
         
         {/* Navigation Arrows */}
         <button 
@@ -201,45 +174,55 @@ export default function Home() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.6 }}
-                  className="absolute inset-0 flex items-center justify-between section-padding py-10 w-full h-full"
+                  className="relative lg:absolute lg:inset-0 flex flex-col-reverse lg:flex-row items-center justify-between section-padding py-6 lg:py-10 w-full h-full gap-6"
                 >
-                  <div className="max-w-xl z-10 text-white select-none">
-                    <span className="inline-block bg-accent/95 text-dark text-xs uppercase px-3 py-1.5 rounded-md font-bold mb-4 tracking-wide shadow-sm animate-pulse">
+                  <div className="max-w-xl z-10 text-white select-none text-center lg:text-left">
+                    <div className="inline-flex items-center gap-2 bg-white/90 text-primary px-3 py-1 rounded-full text-xs font-bold mb-3 shadow-md">
+                      <img src="/Home Nest.png" alt="Home Nest" className="h-5 w-auto object-contain" />
+                      <span>Home Nest Guarantee</span>
+                    </div>
+                    <br />
+                    <span className="inline-block bg-accent/95 text-dark text-xs uppercase px-3 py-1.5 rounded-md font-bold mb-3 tracking-wide shadow-sm animate-pulse">
                       {slide.tag}
                     </span>
-                    <h1 className="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-4">
+                    <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-3">
                       {slide.title} <br />
                       <span className="text-secondary brightness-110">{slide.highlight}</span>
                     </h1>
-                    <p className="text-white/85 text-sm md:text-base lg:text-lg mb-8 max-w-lg">
+                    <p className="text-white/85 text-xs sm:text-sm md:text-base lg:text-lg mb-6 max-w-lg mx-auto lg:mx-0">
                       {slide.description}
                     </p>
-                    <div className="flex gap-4">
+                    <div className="flex gap-3 justify-center lg:justify-start">
                       <Link 
                         to={slide.link}
-                        className="btn-accent sm:px-6 px-4 sm:py-3 py-2 rounded-xl font-bold flex items-center gap-2 hover:shadow-glow text-sm sm:text-base"
+                        className="btn-accent sm:px-6 px-4 sm:py-3 py-2 rounded-xl font-bold flex items-center gap-2 hover:shadow-glow text-xs sm:text-base"
                       >
                         {slide.cta} <FiArrowRight />
                       </Link>
                       <button 
                         onClick={() => document.getElementById('categories-strip').scrollIntoView({ behavior: 'smooth' })}
-                        className="bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white sm:px-6 px-4 sm:py-3 py-2 rounded-xl font-semibold transition-all text-sm sm:text-base"
+                        className="bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white sm:px-6 px-4 sm:py-3 py-2 rounded-xl font-semibold transition-all text-xs sm:text-base"
                       >
                         All Categories
                       </button>
                     </div>
                   </div>
 
-                  {/* Floating Carousel Image (Desktop only) */}
-                  <div className="hidden lg:block relative w-[400px] h-[400px] shrink-0 mr-10 z-10">
-                    <div className="w-full h-full rounded-full overflow-hidden border-8 border-white/10 shadow-2xl relative bg-primary-800 flex items-center justify-center">
+                  {/* Responsive Carousel Image (Visible on ALL devices including Mobile) */}
+                  <div className="relative w-44 h-44 sm:w-60 sm:h-60 lg:w-[380px] lg:h-[380px] shrink-0 z-10 my-2 lg:my-0">
+                    <div className="w-full h-full rounded-full overflow-hidden border-4 sm:border-8 border-white/20 shadow-2xl relative bg-primary-800 flex items-center justify-center">
                       <img 
-                        src={failedImages[idx] ? 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=800' : slide.image} 
+                        src={failedImages[idx] ? '/Home Nest.png' : slide.image} 
                         alt={slide.title} 
                         onError={() => setFailedImages(prev => ({ ...prev, [idx]: true }))}
                         className="w-full h-full object-cover" 
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-dark/30 to-transparent pointer-events-none" />
+                    </div>
+                    {/* Brand Badge */}
+                    <div className="absolute bottom-1 right-1 sm:bottom-3 sm:right-3 bg-white/95 backdrop-blur-md rounded-2xl p-1.5 sm:p-2 shadow-lg z-20 flex items-center gap-1.5 border border-white/40">
+                      <img src="/Home Nest.png" alt="Home Nest Logo" className="h-5 sm:h-7 w-auto object-contain" />
+                      <span className="text-[10px] sm:text-xs font-bold text-primary pr-1">Home Nest</span>
                     </div>
                   </div>
                 </motion.div>
@@ -294,6 +277,32 @@ export default function Home() {
               </Link>
             ))
           )}
+        </div>
+      </section>
+
+      {/* ===== HOME NEST BRAND PROMOTION BANNER ===== */}
+      <section className="py-10 section-padding bg-gradient-to-r from-primary-900 via-primary-800 to-primary-900 text-white relative overflow-hidden border-y border-primary-700">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+          <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+            <div className="w-20 h-20 md:w-24 md:h-24 bg-white rounded-3xl p-2.5 flex items-center justify-center shadow-2xl shrink-0 border-2 border-accent">
+              <img src="/Home Nest.png" alt="Home Nest Logo" className="w-full h-full object-contain" />
+            </div>
+            <div>
+              <div className="inline-flex items-center gap-2 bg-accent/20 border border-accent/40 text-accent px-3 py-1 rounded-full text-xs font-bold mb-2">
+                🌿 Official Home Nest Brand
+              </div>
+              <h2 className="text-2xl md:text-3xl font-extrabold text-white">Home Nest — Pure Homemade. Naturally Yours.</h2>
+              <p className="text-white/80 text-xs sm:text-sm md:text-base mt-1 max-w-2xl">
+                Experience authentic Tamil Nadu traditional recipes, cold-pressed oils, natural soaps, pickles, and health mixes crafted with 100% natural ingredients and no chemical preservatives.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/products"
+            className="btn-accent px-6 py-3.5 rounded-2xl font-bold whitespace-nowrap flex items-center gap-2 shadow-glow text-xs sm:text-sm shrink-0"
+          >
+            Explore Home Nest Specials <FiArrowRight />
+          </Link>
         </div>
       </section>
 
@@ -374,7 +383,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.05),transparent)] pointer-events-none" />
         <motion.div {...fadeUp} className="text-center mb-12">
           <p className="text-secondary font-bold mb-2">Our Pure Promise</p>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-4">Why Choose Eco Heaven?</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-4">Why Choose Home Nest?</h2>
           <p className="text-white/70 max-w-xl mx-auto text-sm md:text-base">We bridge local organic artisans directly with your home. 100% natural, hygienic, and traditional.</p>
         </motion.div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">

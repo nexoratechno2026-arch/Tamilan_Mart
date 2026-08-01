@@ -1,19 +1,37 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FaWhatsapp, FaInstagram, FaFacebook } from 'react-icons/fa';
 import { GiSolidLeaf } from 'react-icons/gi';
 import { FiMail, FiPhone, FiMapPin } from 'react-icons/fi';
+import { getCategories } from '../services/api';
 
 const WHATSAPP_NUMBER = '919345121988';
 
+const STATIC_CATEGORIES = [
+  { name: 'Face Wash',        slug: 'face-wash' },
+  { name: 'Hair Wash Powder', slug: 'hair-wash-powder' },
+  { name: 'Health Mix',       slug: 'health-mix' },
+  { name: 'Homemade Snacks',  slug: 'homemade-snacks' },
+  { name: 'Honey',            slug: 'honey' },
+  { name: 'Ready-to-Cook',    slug: 'ready-to-cook' },
+  { name: 'Shampoo',          slug: 'shampoo' },
+  { name: 'Soap',             slug: 'soap' },
+  { name: 'Spices',           slug: 'spices' },
+  { name: 'Tooth Brush',      slug: 'tooth-brush' },
+];
+
 export default function Footer() {
-  const categories = [
-    { name: 'Homemade Pickles',   slug: 'homemade-pickles' },
-    { name: 'Cold Pressed Oils',  slug: 'cold-pressed-oils' },
-    { name: 'Natural Honey',      slug: 'natural-honey' },
-    { name: 'Organic Turmeric',   slug: 'organic-turmeric' },
-    { name: 'Palm Jaggery',       slug: 'palm-jaggery' },
-    { name: 'Herbal Powders',     slug: 'herbal-powders' },
-  ];
+  const [categories, setCategories] = useState(STATIC_CATEGORIES);
+
+  useEffect(() => {
+    getCategories()
+      .then(res => {
+        if (res.data?.categories?.length > 0) {
+          setCategories(res.data.categories);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <footer className="bg-dark text-white">
@@ -43,8 +61,8 @@ export default function Footer() {
           <div className="space-y-4">
             <Link to="/" className="flex items-center gap-3">
               <img 
-                src="/eco heaven logo.png" 
-                alt="Eco Heaven Logo" 
+                src="/Home Nest.png" 
+                alt="Home Nest Logo" 
                 className="h-10 md:h-12 w-auto object-contain hover:scale-105 transition-transform duration-300 brightness-110"
                 onError={(e) => {
                   e.target.style.display = 'none';
@@ -55,7 +73,7 @@ export default function Footer() {
                 <GiSolidLeaf className="text-white text-2xl" />
               </div>
               <div>
-                <span className="block text-lg font-bold text-white">Eco Heaven</span>
+                <span className="block text-lg font-bold text-white">Home Nest</span>
                 <span className="block text-xs text-gray-400">Pure Homemade. Naturally Yours.</span>
               </div>
             </Link>
@@ -132,7 +150,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-3">
                 <FiMail className="text-secondary mt-0.5 shrink-0" size={16} />
-                <a href="mailto:echoheaven2026@gmail.com" className="text-gray-400 text-sm hover:text-secondary transition-colors">echoheaven2026@gmail.com</a>
+                <a href="mailto:homenest2026@gmail.com" className="text-gray-400 text-sm hover:text-secondary transition-colors">homenest2026@gmail.com</a>
               </li>
               <li className="flex items-start gap-3">
                 <FiMapPin className="text-secondary mt-1 shrink-0" size={16} />
@@ -150,7 +168,7 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="border-t border-white/10 section-padding py-5">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-gray-500 text-sm">© {new Date().getFullYear()} Eco Heaven. All rights reserved.</p>
+          <p className="text-gray-500 text-sm">© {new Date().getFullYear()} Home Nest. All rights reserved.</p>
           <p className="text-gray-600 text-xs">Made with 💚 in Tamil Nadu | Created By Nexora Techno</p>
         </div>
       </div>

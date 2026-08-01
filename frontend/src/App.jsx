@@ -16,15 +16,19 @@ import CheckoutPage from './pages/CheckoutPage';
 import OrdersPage from './pages/OrdersPage';
 import ProfilePage from './pages/ProfilePage';
 import NotFound from './pages/NotFound';
+import InvoicePage from './pages/InvoicePage';
 import AdminDashboard from './pages/AdminDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
+import { CartProvider } from './context/CartContext';
+import CartPage from './pages/CartPage';
 
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <WishlistProvider>
+          <CartProvider>
           <ScrollToTop />
           <div className="flex flex-col min-h-screen">
             <Navbar />
@@ -41,6 +45,8 @@ function App() {
                 <Route path="/wishlist"         element={<ProtectedRoute><WishlistPage /></ProtectedRoute>} />
                 <Route path="/checkout"         element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
                 <Route path="/orders"           element={<ProtectedRoute><OrdersPage /></ProtectedRoute>} />
+                <Route path="/cart"           element={<ProtectedRoute><CartPage /></ProtectedRoute>} />
+                <Route path="/invoice"          element={<ProtectedRoute><InvoicePage /></ProtectedRoute>} />
                 <Route path="/profile"          element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
                 <Route path="/admin"            element={<AdminDashboard />} />
                 <Route path="*"                 element={<NotFound />} />
@@ -48,6 +54,7 @@ function App() {
             </main>
             <Footer />
           </div>
+          </CartProvider>
         </WishlistProvider>
       </AuthProvider>
     </BrowserRouter>
