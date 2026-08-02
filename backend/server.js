@@ -39,6 +39,10 @@ app.get('/sitemap.xml', (req, res) => {
   res.header('Content-Type', 'application/xml');
   res.sendFile(path.join(__dirname, '../frontend/public/sitemap.xml'));
 });
+app.get('/sitemap_index.xml', (req, res) => {
+  res.header('Content-Type', 'application/xml');
+  res.sendFile(path.join(__dirname, '../frontend/public/sitemap_index.xml'));
+});
 app.get('/robots.txt', (req, res) => {
   res.header('Content-Type', 'text/plain');
   res.sendFile(path.join(__dirname, '../frontend/public/robots.txt'));
