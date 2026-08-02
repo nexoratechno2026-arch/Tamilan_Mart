@@ -73,7 +73,7 @@ export default function InvoicePage() {
 
   const handlePrint = () => window.print();
 
-  const handleDownloadPDF = () => {
+  const handleDownloadPDF = async () => {
     const el = document.getElementById('invoice-printable');
     if (!el) return;
     setDownloading(true);
@@ -97,6 +97,17 @@ export default function InvoicePage() {
       if (delIn) delIn.style.border = '';
       setDownloading(false);
     };
+
+    // Load html2pdf dynamically if not present
+    if (!window.html2pdf) {
+      await new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+      });
+    }
 
     if (window.html2pdf) {
       window.html2pdf().set(opt).from(el).save()

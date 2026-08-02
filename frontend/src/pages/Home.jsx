@@ -252,6 +252,8 @@ export default function Home() {
                       <img 
                         src={failedImages[idx] ? '/Home Nest.png' : slide.image} 
                         alt={slide.title} 
+                        fetchpriority="high"
+                        decoding="async"
                         onError={() => setFailedImages(prev => ({ ...prev, [idx]: true }))}
                         className="w-full h-full object-cover" 
                       />
@@ -259,7 +261,7 @@ export default function Home() {
                     </div>
                     {/* Brand Badge */}
                     <div className="absolute bottom-1 right-1 sm:bottom-3 sm:right-3 bg-white/95 backdrop-blur-md rounded-2xl p-1.5 sm:p-2 shadow-lg z-20 flex items-center gap-1.5 border border-white/40">
-                      <img src="/Home Nest.png" alt="Home Nest Logo" className="h-5 sm:h-7 w-auto object-contain" />
+                      <img src="/Home Nest.png" alt="Home Nest Logo" loading="lazy" decoding="async" className="h-5 sm:h-7 w-auto object-contain" />
                       <span className="text-[10px] sm:text-xs font-bold text-primary pr-1">Home Nest</span>
                     </div>
                   </div>
@@ -302,6 +304,8 @@ export default function Home() {
                   <img 
                     src={formatImageUrl(cat.image_url, cat.name)} 
                     alt={cat.name} 
+                    loading="lazy"
+                    decoding="async"
                     onError={(e) => { 
                       e.target.onerror = null;
                       e.target.src = getFallbackImage(cat.name, 100, 100); 
@@ -323,7 +327,7 @@ export default function Home() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
           <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
             <div className="w-20 h-20 md:w-24 md:h-24 bg-white rounded-3xl p-2.5 flex items-center justify-center shadow-2xl shrink-0 border-2 border-accent">
-              <img src="/Home Nest.png" alt="Home Nest Logo" className="w-full h-full object-contain" />
+              <img src="/Home Nest.png" alt="Home Nest Logo" loading="lazy" decoding="async" className="w-full h-full object-contain" />
             </div>
             <div>
               <div className="inline-flex items-center gap-2 bg-accent/20 border border-accent/40 text-accent px-3 py-1 rounded-full text-xs font-bold mb-2">
