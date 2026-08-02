@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { FiSearch } from 'react-icons/fi';
 import ProductCard from '../components/ProductCard';
 import SkeletonCard from '../components/SkeletonCard';
+import SEO from '../components/SEO';
 import { searchProducts } from '../services/api';
 
 export default function SearchPage() {
@@ -25,6 +26,12 @@ export default function SearchPage() {
 
   return (
     <div className="section-padding py-10">
+      <SEO
+        title={q ? `Search for "${q}" – Home Nest` : 'Search Products – Home Nest'}
+        description={`Search results for ${q} on Home Nest. 100% natural homemade products.`}
+        canonicalPath="/search"
+        noindex={true}
+      />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
         <div className="flex items-center gap-3 mb-2">
           <FiSearch className="text-primary" size={24} />

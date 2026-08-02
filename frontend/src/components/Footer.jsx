@@ -85,11 +85,11 @@ export default function Footer() {
                  id="footer-whatsapp" className="w-9 h-9 bg-[#25D366] rounded-lg flex items-center justify-center hover:scale-110 transition-transform">
                 <FaWhatsapp size={18} />
               </a>
-              <a href="https://www.instagram.com/ecoheaven.store/" target="_blank" rel="noopener noreferrer"
+              <a href="https://www.instagram.com/home_nest.co.in/" target="_blank" rel="noopener noreferrer"
                  id="footer-instagram" className="w-9 h-9 bg-gradient-to-br from-[#833AB4] via-[#FD1D1D] to-[#FCB045] rounded-lg flex items-center justify-center hover:scale-110 transition-transform">
                 <FaInstagram size={18} />
               </a>
-              <a href="http://facebook.com/profile.php?id=61592084324670&sk=directory_personal_details" target="_blank" rel="noopener noreferrer"
+              <a href="https://www.facebook.com/homenest.co.in/" target="_blank" rel="noopener noreferrer"
                  id="footer-facebook" className="w-9 h-9 bg-[#1877F2] rounded-lg flex items-center justify-center hover:scale-110 transition-transform">
                 <FaFacebook size={18} />
               </a>

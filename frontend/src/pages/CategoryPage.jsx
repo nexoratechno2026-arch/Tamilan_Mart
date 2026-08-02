@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import ProductCard from '../components/ProductCard';
 import SkeletonCard from '../components/SkeletonCard';
+import SEO from '../components/SEO';
 import { getProducts, getCategoryBySlug } from '../services/api';
 
 export default function CategoryPage() {
@@ -22,8 +23,43 @@ export default function CategoryPage() {
       .finally(() => setLoading(false));
   }, [slug]);
 
+  const catTitle = category ? `${category.name} – Pure Homemade Products | Home Nest` : `${slug.charAt(0).toUpperCase() + slug.slice(1)} – Home Nest`;
+  const catDesc = category?.description || `Explore our range of authentic pure homemade ${slug} products delivered across Tamil Nadu.`;
+
+  const categoryJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    'itemListElement': [
+      {
+        '@type': 'ListItem',
+        'position': 1,
+        'name': 'Home',
+        'item': 'https://www.home-nest.co.in/'
+      },
+      {
+        '@type': 'ListItem',
+        'position': 2,
+        'name': 'Products',
+        'item': 'https://www.home-nest.co.in/products'
+      },
+      {
+        '@type': 'ListItem',
+        'position': 3,
+        'name': category?.name || slug,
+        'item': `https://www.home-nest.co.in/category/${slug}`
+      }
+    ]
+  };
+
   return (
     <div className="section-padding py-10">
+      <SEO
+        title={catTitle}
+        description={catDesc}
+        keywords={`${category?.name || slug}, homemade ${category?.name || slug}, Tamil Nadu natural products, Home Nest`}
+        canonicalPath={`/category/${slug}`}
+        jsonLd={categoryJsonLd}
+      />
       {/* Breadcrumb */}
       <nav className="text-sm text-gray-400 mb-6">
         <Link to="/" className="hover:text-primary">Home</Link> &rsaquo; <Link to="/products" className="hover:text-primary">Products</Link>

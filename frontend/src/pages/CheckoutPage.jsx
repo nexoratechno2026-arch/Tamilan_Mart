@@ -6,6 +6,7 @@ import { FiPackage, FiUser, FiMapPin } from 'react-icons/fi';
 import { createOrder, formatImageUrl, getFallbackImage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import SEO from '../components/SEO';
 import toast from 'react-hot-toast';
 
 const WHATSAPP_NUMBER = '919345121988';
@@ -129,6 +130,7 @@ Please confirm my order. Thank you! 🙏`;
 
   return (
     <div className="section-padding py-10">
+      <SEO title="Checkout – Home Nest" noindex={true} />
       <h1 className="section-title mb-8">Checkout</h1>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Form */}

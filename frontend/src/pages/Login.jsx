@@ -5,6 +5,7 @@ import { FiEye, FiEyeOff, FiPhone, FiLock, FiArrowRight } from 'react-icons/fi';
 import { GiSolidLeaf } from 'react-icons/gi';
 import { FcGoogle } from 'react-icons/fc';
 import { useAuth } from '../context/AuthContext';
+import SEO from '../components/SEO';
 import toast from 'react-hot-toast';
 
 export default function Login() {
@@ -25,7 +26,7 @@ export default function Login() {
     try {
       const result = await login(mobile, password);
       if (result.success) {
-        toast.success(`Welcome back, ${result.user.name}! 🌿`);
+        toast.success(`Welcome back, ${result.user?.name || 'User'}! 🌿`);
         navigate(from, { replace: true });
       } else {
         toast.error(result.message || 'Login failed');
@@ -40,7 +41,7 @@ export default function Login() {
     try {
       const result = await loginWithGoogle();
       if (result.success) {
-        toast.success(`Welcome back, ${result.user.name}! 🌿`);
+        toast.success(`Welcome back, ${result.user?.name || 'User'}! 🌿`);
         navigate(from, { replace: true });
       } else {
         toast.error(result.message || 'Google Login failed');
@@ -52,6 +53,11 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-hero-gradient flex items-center justify-center py-12 px-4">
+      <SEO
+        title="Login – Home Nest"
+        description="Login to your Home Nest account to order pure homemade pickles, honey, cold pressed oils, and natural products."
+        canonicalPath="/login"
+      />
       <div className="w-full max-w-md">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

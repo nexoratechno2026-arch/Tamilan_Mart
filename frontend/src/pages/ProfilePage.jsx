@@ -7,6 +7,7 @@ import {
 } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import { updateProfile, changePassword } from '../services/api';
+import SEO from '../components/SEO';
 import toast from 'react-hot-toast';
 
 const STATES = ['Tamil Nadu','Andhra Pradesh','Kerala','Karnataka','Telangana','Maharashtra','Other'];
@@ -70,6 +71,7 @@ export default function ProfilePage() {
 
   return (
     <div className="section-padding py-10">
+      <SEO title="My Profile – Home Nest" noindex={true} />
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Sidebar */}
         <div className="lg:col-span-1">

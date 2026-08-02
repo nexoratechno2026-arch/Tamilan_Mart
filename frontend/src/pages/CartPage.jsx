@@ -4,6 +4,7 @@ import { FiShoppingCart, FiTrash2, FiMinus, FiPlus, FiArrowRight, FiPackage } fr
 import { FaWhatsapp } from 'react-icons/fa';
 import { useCart } from '../context/CartContext';
 import { formatImageUrl, getFallbackImage } from '../services/api';
+import SEO from '../components/SEO';
 
 const fmt = (n) => parseFloat(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -20,26 +21,30 @@ export default function CartPage() {
 
   /* ── Empty state ── */
   if (cartItems.length === 0) return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="section-padding py-20 flex flex-col items-center justify-center text-center"
-    >
-      <div className="w-24 h-24 bg-primary-50 rounded-full flex items-center justify-center mb-6">
-        <FiShoppingCart size={40} className="text-primary opacity-50" />
-      </div>
-      <h2 className="text-2xl font-bold text-dark mb-3">Your cart is empty</h2>
-      <p className="text-gray-500 mb-8 max-w-sm">
-        Add products to your cart and checkout all at once!
-      </p>
-      <Link to="/products" className="btn-primary flex items-center gap-2">
-        <FiPackage size={16} /> Browse Products
-      </Link>
-    </motion.div>
+    <div className="section-padding py-16">
+      <SEO title="Shopping Cart – Home Nest" noindex={true} />
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="flex flex-col items-center justify-center text-center py-8"
+      >
+        <div className="w-24 h-24 bg-primary-50 rounded-full flex items-center justify-center mb-6">
+          <FiShoppingCart size={40} className="text-primary opacity-50" />
+        </div>
+        <h2 className="text-2xl font-bold text-dark mb-3">Your cart is empty</h2>
+        <p className="text-gray-500 mb-8 max-w-sm">
+          Add products to your cart and checkout all at once!
+        </p>
+        <Link to="/products" className="btn-primary flex items-center gap-2">
+          <FiPackage size={16} /> Browse Products
+        </Link>
+      </motion.div>
+    </div>
   );
 
   return (
     <div className="section-padding py-10">
+      <SEO title="Shopping Cart – Home Nest" noindex={true} />
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-3">

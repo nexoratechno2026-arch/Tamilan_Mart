@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FiHeart, FiShoppingBag, FiTrash2 } from 'react-icons/fi';
 import { useWishlist } from '../context/WishlistContext';
 import { formatImageUrl, getFallbackImage } from '../services/api';
+import SEO from '../components/SEO';
 
 export default function WishlistPage() {
   const { wishlist, toggleWishlist, loading } = useWishlist();
@@ -11,6 +12,7 @@ export default function WishlistPage() {
 
   if (loading) return (
     <div className="section-padding py-10">
+      <SEO title="My Wishlist – Home Nest" noindex={true} />
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {Array(4).fill(0).map((_, i) => (
           <div key={i} className="skeleton h-64 rounded-2xl" />
@@ -21,6 +23,7 @@ export default function WishlistPage() {
 
   return (
     <div className="section-padding py-10">
+      <SEO title="My Wishlist – Home Nest" noindex={true} />
       <div className="flex items-center gap-3 mb-8">
         <FiHeart className="text-primary" size={28} />
         <h1 className="section-title">My Wishlist</h1>

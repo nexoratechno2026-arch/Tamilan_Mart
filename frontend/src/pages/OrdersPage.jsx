@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiPackage, FiClock, FiChevronDown, FiChevronUp, FiTruck, FiXCircle, FiTrash2 } from 'react-icons/fi';
 import { getUserOrders, getOrderById, updateOrderStatus, deleteOrder, formatImageUrl, getFallbackImage } from '../services/api';
+import SEO from '../components/SEO';
 import toast from 'react-hot-toast';
 
 const STATUS_COLORS = {
@@ -146,6 +147,7 @@ Please process my replacement request. Thank you! 🙏`;
 
   return (
     <div className="section-padding py-10">
+      <SEO title="My Orders – Home Nest" noindex={true} />
       <div className="flex items-center justify-between gap-3 mb-8">
         <div className="flex items-center gap-3">
           <FiPackage className="text-primary" size={28} />

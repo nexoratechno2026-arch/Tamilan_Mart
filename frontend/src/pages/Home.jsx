@@ -16,6 +16,7 @@ import { GiSolidLeaf, GiHoneycomb, GiPlantSeed } from 'react-icons/gi';
 import ProductCard from '../components/ProductCard';
 import SkeletonCard from '../components/SkeletonCard';
 import StarRating from '../components/StarRating';
+import SEO from '../components/SEO';
 import { getFeatured, getBestsellers, getNewArrivals, getTrending, getCategories, formatImageUrl, getFallbackImage } from '../services/api';
 
 const fadeUp = { initial: { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6 } };
@@ -143,8 +144,46 @@ export default function Home() {
   const nextSlide = () => setCurrentSlide((currentSlide + 1) % activeSlides.length);
   const prevSlide = () => setCurrentSlide((currentSlide - 1 + activeSlides.length) % activeSlides.length);
 
+  const homeJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': 'https://www.home-nest.co.in/#website',
+        'url': 'https://www.home-nest.co.in/',
+        'name': 'Home Nest',
+        'description': 'Pure Homemade Natural Products delivered across Tamil Nadu.',
+        'potentialAction': {
+          '@type': 'SearchAction',
+          'target': 'https://www.home-nest.co.in/search?q={search_term_string}',
+          'query-input': 'required name=search_term_string'
+        }
+      },
+      {
+        '@type': 'Organization',
+        '@id': 'https://www.home-nest.co.in/#organization',
+        'name': 'Home Nest',
+        'url': 'https://www.home-nest.co.in/',
+        'logo': 'https://www.home-nest.co.in/Logo.png',
+        'sameAs': [
+          'https://www.instagram.com/home_nest.co.in/',
+          'https://www.facebook.com/homenest.co.in/'
+        ]
+      }
+    ]
+  };
+
   return (
     <div className="bg-[#F8FFF4] min-h-screen">
+      <SEO
+        title="Home Nest | Homemade Foods, Herbal Soaps & Natural Products Online in India"
+        description="Discover homemade foods, herbal soaps, spices, pickles, ready-to-cook products, and natural essentials from Home Nest. Fresh, authentic, and delivered across India."
+        keywords="Home Nest, Home Nest India, Homemade Products, Homemade Foods, Natural Products, Herbal Soap, Handmade Soap, Organic Soap, Traditional Indian Foods, Homemade Pickles, Indian Pickles, Spices, Masala Powder, Milagai Podi, Ready to Cook, Natural Skincare, Handcrafted Products, Healthy Homemade Food, Homemade Grocery, Indian Homemade Products, Chemical Free Soap, Natural Bath Soap, Traditional Recipes, Home Made Products Online, Buy Homemade Products Online, Authentic Homemade Food, Salem Homemade Products, Tamil Nadu Homemade Foods, Natural Living, Eco Friendly Products"
+        ogTitle="Home Nest | Homemade Foods & Herbal Soaps"
+        ogDescription="Fresh homemade foods, handcrafted herbal soaps, traditional pickles, spices, and natural products delivered with quality and care."
+        canonicalPath="/"
+        jsonLd={homeJsonLd}
+      />
       
       {/* ===== HERO CAROUSEL BANNER ===== */}
       <section className="relative overflow-hidden bg-hero-gradient py-8 lg:py-0 min-h-[540px] lg:h-[70vh] flex items-center">
@@ -178,16 +217,15 @@ export default function Home() {
                 >
                   <div className="max-w-xl z-10 text-white select-none text-center lg:text-left">
                     <div className="inline-flex items-center gap-2 bg-white/90 text-primary px-3 py-1 rounded-full text-xs font-bold mb-3 shadow-md">
-                      <img src="/Home Nest.png" alt="Home Nest" className="h-5 w-auto object-contain" />
-                      <span>Home Nest Guarantee</span>
+                      <img src="/Home Nest.png" alt="Home Nest Logo" className="h-5 w-auto object-contain" />
+                      <span>Bringing Nature &amp; Tradition to Every Home</span>
                     </div>
                     <br />
                     <span className="inline-block bg-accent/95 text-dark text-xs uppercase px-3 py-1.5 rounded-md font-bold mb-3 tracking-wide shadow-sm animate-pulse">
-                      {slide.tag}
+                      Homemade Goodness, Naturally
                     </span>
                     <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-3">
-                      {slide.title} <br />
-                      <span className="text-secondary brightness-110">{slide.highlight}</span>
+                      Fresh Homemade Foods &amp; Natural Products
                     </h1>
                     <p className="text-white/85 text-xs sm:text-sm md:text-base lg:text-lg mb-6 max-w-lg mx-auto lg:mx-0">
                       {slide.description}

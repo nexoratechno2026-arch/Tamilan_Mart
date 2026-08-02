@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { FiFilter, FiGrid, FiList, FiChevronDown } from 'react-icons/fi';
 import ProductCard from '../components/ProductCard';
 import SkeletonCard from '../components/SkeletonCard';
+import SEO from '../components/SEO';
 import { getProducts, getCategories } from '../services/api';
 
 const SORT_OPTIONS = [
@@ -56,8 +57,32 @@ export default function Products() {
 
   const pages = Math.ceil(total / limit);
 
+  const pageTitle = category
+    ? `${category.charAt(0).toUpperCase() + category.slice(1)} – Pure Homemade Products | Home Nest`
+    : 'Shop All Pure Homemade Products | Home Nest';
+
+  const itemListSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    'name': pageTitle,
+    'numberOfItems': products.length,
+    'itemListElement': products.map((prod, idx) => ({
+      '@type': 'ListItem',
+      'position': idx + 1,
+      'name': prod.name,
+      'url': `https://www.home-nest.co.in/product/${prod.id}`
+    }))
+  };
+
   return (
     <div className="section-padding py-10">
+      <SEO
+        title={pageTitle}
+        description="Browse our range of pure homemade pickles, forest honey, cold pressed oils, and natural herbal care products collected directly from authentic makers."
+        keywords="buy online homemade products, pure honey, authentic pickles, natural cold pressed oil, Tamil Nadu organic, Home Nest"
+        canonicalPath="/products"
+        jsonLd={itemListSchema}
+      />
       <div className="flex flex-col md:flex-row gap-8">
         {/* ===== SIDEBAR ===== */}
         <aside className={`md:w-64 shrink-0 ${filterOpen ? '' : 'hidden md:block'}`}>

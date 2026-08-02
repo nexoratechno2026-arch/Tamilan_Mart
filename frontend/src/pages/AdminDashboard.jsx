@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import SEO from '../components/SEO';
 import { 
   FiBox, 
   FiFolder, 
@@ -542,6 +543,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="section-padding py-10 min-h-[90vh]">
+      <SEO title="Admin Dashboard – Home Nest" noindex={true} />
       
       {/* Title */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">

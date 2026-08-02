@@ -53,7 +53,7 @@ export default function ProductCard({ product, index = 0 }) {
             exit={{ opacity: 0.7 }}
             transition={{ duration: 0.4 }}
             src={activeImages[currentImgIdx] || '/Home Nest.png'}
-            alt={product.name}
+            alt={`Home Nest ${product.name?.toLowerCase().includes('soap') ? 'Handmade' : 'Homemade'} ${product.name}`}
             onError={(e) => {
               e.target.onerror = null;
               e.target.src = '/Home Nest.png';

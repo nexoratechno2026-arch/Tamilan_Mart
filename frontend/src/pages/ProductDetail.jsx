@@ -8,6 +8,7 @@ import {
 import { GiSolidLeaf } from 'react-icons/gi';
 import ProductCard from '../components/ProductCard';
 import StarRating from '../components/StarRating';
+import SEO from '../components/SEO';
 import { getProductById, getReviews, addReview, formatImageUrl, getFallbackImage } from '../services/api';
 import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
@@ -89,8 +90,53 @@ export default function ProductDetail() {
     </div>
   );
 
+  const productImg = formatImageUrl(product.image_url, product.name);
+  const productPrice = product.discount_price || product.price;
+
+  const productJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    'name': product.name,
+    'image': [productImg],
+    'description': product.description || `Pure homemade ${product.name} delivered across Tamil Nadu.`,
+    'brand': {
+      '@type': 'Brand',
+      'name': 'Home Nest'
+    },
+    'offers': {
+      '@type': 'Offer',
+      'url': `https://www.home-nest.co.in/product/${product.id}`,
+      'priceCurrency': 'INR',
+      'price': productPrice,
+      'availability': product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      'seller': {
+        '@type': 'Organization',
+        'name': 'Home Nest'
+      }
+    },
+    ...(avgRating > 0 && reviews.length > 0 ? {
+      'aggregateRating': {
+        '@type': 'AggregateRating',
+        'ratingValue': avgRating,
+        'reviewCount': reviews.length
+      }
+    } : {})
+  };
+
+  const isSoap = product.name?.toLowerCase().includes('soap');
+  const prodType = isSoap ? 'Handmade Natural Soap' : 'Fresh Homemade Product';
+
   return (
     <div className="section-padding py-10 pb-24 md:pb-10">
+      <SEO
+        title={`${product.name} | ${prodType} | Home Nest`}
+        description={product.description ? product.description.slice(0, 160) : `${isSoap ? 'Handmade' : 'Fresh homemade'} ${product.name} from Home Nest. Crafted with natural ingredients for everyday care.`}
+        keywords={`${product.name}, ${isSoap ? 'handmade soap' : 'homemade food'}, natural product, Home Nest, buy ${product.name} online`}
+        canonicalPath={`/product/${product.id}`}
+        ogImage={productImg}
+        ogType="product"
+        jsonLd={productJsonLd}
+      />
       {/* Product Main */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
         {/* Images */}
@@ -98,7 +144,7 @@ export default function ProductDetail() {
           <div className="relative aspect-square rounded-3xl overflow-hidden bg-primary-50 mb-4 img-zoom">
             <img
               src={formatImageUrl(uniqueImages[imgIndex] || product.image_url, product.name)}
-              alt={product.name}
+              alt={`Home Nest ${isSoap ? 'Handmade' : 'Homemade'} ${product.name}`}
               className="w-full h-full object-cover"
               onError={e => {
                 e.target.onerror = null;

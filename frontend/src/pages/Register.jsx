@@ -5,6 +5,7 @@ import { FiUser, FiPhone, FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight } from '
 import { GiSolidLeaf } from 'react-icons/gi';
 import { FcGoogle } from 'react-icons/fc';
 import { useAuth } from '../context/AuthContext';
+import SEO from '../components/SEO';
 import toast from 'react-hot-toast';
 
 export default function Register() {
@@ -53,6 +54,11 @@ export default function Register() {
 
   return (
     <div className="min-h-screen bg-hero-gradient flex items-center justify-center py-12 px-4">
+      <SEO
+        title="Register – Home Nest"
+        description="Create your Home Nest account to order pure homemade pickles, honey, cold pressed oils, and natural products."
+        canonicalPath="/register"
+      />
       <div className="w-full max-w-md">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

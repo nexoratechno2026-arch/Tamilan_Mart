@@ -2,10 +2,16 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiArrowLeft } from 'react-icons/fi';
 import { GiSolidLeaf } from 'react-icons/gi';
+import SEO from '../components/SEO';
 
 export default function NotFound() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center text-center px-4">
+      <SEO
+        title="404 – Page Not Found | Home Nest"
+        description="The requested page could not be found on Home Nest."
+        noindex={true}
+      />
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
