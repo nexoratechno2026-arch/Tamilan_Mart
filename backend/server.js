@@ -33,6 +33,17 @@ app.use('/api/profile',    profileRoutes);
 // Health check
 app.get('/api/health', (req, res) => res.json({ status: 'OK', message: 'Home Nest API Running' }));
 
+// Sitemap and Robots.txt serving
+const path = require('path');
+app.get('/sitemap.xml', (req, res) => {
+  res.header('Content-Type', 'application/xml');
+  res.sendFile(path.join(__dirname, '../frontend/public/sitemap.xml'));
+});
+app.get('/robots.txt', (req, res) => {
+  res.header('Content-Type', 'text/plain');
+  res.sendFile(path.join(__dirname, '../frontend/public/robots.txt'));
+});
+
 // Error handler (must be last)
 app.use(errorHandler);
 
